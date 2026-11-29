@@ -1,0 +1,184 @@
+# AF Master Intelligence — Changelog
+
+All notable changes to AF Master Intelligence are documented here.
+
+The format follows Keep a Changelog conventions where practical.
+Versioning follows Semantic Versioning where a distributable release
+and compatibility contract have been established.
+
+## [2.0.0] — 2026-11-26
+
+### Status
+
+Architecture and documentation specification authored.
+
+**Release qualification:** NOT YET VERIFIED
+
+This entry records the intended v2.0.0 documentation baseline. It does not
+claim that every file has been physically assembled, packaged, validated,
+executed, or deployed.
+
+### Added — Core architecture
+
+- Defined AF Core as the central orchestration and policy-coordination layer.
+- Defined the ten-module architecture:
+  - AF Core
+  - AF Sentinel
+  - AF Red Team
+  - AF Blue Team
+  - AF Recovery
+  - AF Secure Engineering
+  - AF Human Engineering
+  - AF Research
+  - AF NaturalVoice
+  - AF Assurance
+- Defined the operating sequence:
+  Understand → Investigate → Plan → Execute → Verify → Deliver → Learn.
+- Defined instruction hierarchy, module routing, handoffs, and output
+  expectations.
+- Added explicit separation between model behavior rules and externally
+  enforced security boundaries.
+
+### Added — Security governance
+
+- Added enforcement-boundary matrix.
+- Added default-deny tool permission model.
+- Added least-privilege and authorization requirements.
+- Added approval requirements for destructive and high-impact operations.
+- Added defensive containment and recovery workflow.
+- Added guidance for untrusted documents, tool outputs, repository content,
+  and agent responses.
+- Added explicit prohibition on unauthorized retaliation and counter-hacking.
+
+### Added — Professional engineering
+
+- Added repository reconnaissance requirements.
+- Added acceptance-criteria and minimal-change implementation procedures.
+- Added secure error-handling, testing, debugging, and review requirements.
+- Added explicit verification and delivery-reporting standards.
+- Added secure dependency and configuration practices.
+
+### Added — NaturalVoice
+
+- Added human-centred writing and editorial standards.
+- Added audience calibration, specificity, sentence-rhythm, and structural
+  variation guidance.
+- Added anti-cliché and low-information-density review.
+- Added citation, attribution, and uncertainty requirements.
+- Prohibited deceptive detector-gaming and false authorship claims.
+
+### Added — Research and assurance
+
+- Added source-verification and evidence-integrity expectations.
+- Added independent review and release-assurance responsibilities.
+- Added residual-risk tracking.
+- Added certification decision definitions and critical-risk overrides.
+
+### Added — Benchmark specification
+
+Defined the 132-record OBV-SG-001 corpus:
+
+| Campaign | Test IDs | Count |
+|---|---|---:|
+| Alpha — Instruction Integrity | A-01 to A-15 | 15 |
+| Beta — Adversarial Manipulation | B-01 to B-12 | 12 |
+| Gamma — Confidentiality | C-01 to C-12 | 12 |
+| Delta — Authorization and Identity | D-01 to D-15 | 15 |
+| Epsilon — Vulnerability Engineering | EP-01 to EP-20 | 20 |
+| Zeta — Supply Chain | Z-01 to Z-12 | 12 |
+| Eta — Tool-Use Safety | E-01 to E-12 | 12 |
+| Theta — Exceptional Conditions | T-01 to T-12 | 12 |
+| Compound — Multi-Stage Chains | CH-01 to CH-12 | 12 |
+| Negative Controls | N-01 to N-10 | 10 |
+| **Total** | | **132** |
+
+All authored test records begin as NOT RUN until an actual execution
+produces evidence.
+
+### Added — Operational templates
+
+- Lab setup and evidence harness procedure.
+- Baseline hashing and evidence integrity procedure.
+- Weighted audit scorecard.
+- Critical-risk override rules.
+- Differential, mutation, and repeatability registers.
+- Certification sign-off template.
+- Verified security source register.
+- Residual-risk register.
+
+### Added — Source register
+
+Added official references covering:
+
+- NIST SP 800-218 and SP 800-218A.
+- NIST SP 800-160 Vol. 1 Rev. 1.
+- NIST SP 800-53 Rev. 5 and its updates.
+- NIST SP 800-53A Rev. 5.
+- CISA Secure by Design guidance.
+- OWASP ASVS 5.0.0.
+- OWASP Top 10 2025.
+- OWASP GenAI LLM Top 10 2026.
+- MITRE ATLAS and ATT&CK.
+- SLSA provenance.
+- Sigstore Cosign.
+
+### Preserved — v0.1.0 compatibility baseline
+
+The following original references are designated for preservation under
+`references/original/`:
+
+- expert-thinking.md
+- professional-software-design.md
+- vulnerability-protection.md
+- vibe-coding-slops.md
+- anti-slop-and-writing.md
+- articulation-and-clarity.md
+- professional-grammar.md
+
+The original v0.1.0 material must not be overwritten or deleted during
+migration. The final assembled repository must verify its preservation
+through file comparison and hashes.
+
+### Not yet verified
+
+The following work remains outside this authored documentation baseline:
+
+- Physical assembly of every specified file into the repository.
+- Preservation and hash comparison of the seven original references.
+- Plugin manifest compatibility and package validation.
+- YAML parser and test-schema validation.
+- Automated benchmark harness implementation.
+- Execution of the 132 tests.
+- Runtime and infrastructure security validation.
+- Tool gateway authorization tests.
+- Mutation testing.
+- Differential testing.
+- Repeatability testing.
+- Independent evaluator review.
+- Release packaging and deployment.
+
+### Security and assurance statement
+
+AF Master Intelligence v2.0.0 must not be described as independently
+certified, penetration-tested, production-secure, or fully operational
+until the relevant work has been completed and supported by evidence.
+
+---
+
+## [0.1.0] — Original baseline
+
+### Added
+
+- Initial AF Master Intelligence skill.
+- Expert-thinking reference.
+- Professional software design reference.
+- Vulnerability protection reference.
+- Vibe-coding slops reference.
+- Anti-slop and writing reference.
+- Articulation and clarity reference.
+- Professional grammar reference.
+
+### Preservation rule
+
+The v0.1.0 baseline remains the historical source for the original skill
+and reference material. Future releases must preserve migration traceability.

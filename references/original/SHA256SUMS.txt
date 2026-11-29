@@ -1,0 +1,11 @@
+# SHA-256 manifest for references/original/ (v0.1.0 baseline, byte-preserved)
+81798c9b4c49b8ce5a72a71ea54739507a1f84af001fdb49727520ccc9d887c2  SKILL.md
+6b53a53b99416e938cb8d57a0984f156310b2609efb6c35e85f26dbecce4996d  anti-slop-and-writing.md
+453f31b88cc43f1e7a0a9b488423f2018bad2e3e6dc30c92d04ab7c58536f173  articulation-and-clarity.md
+177881f350268dd44c6c565bc08afbc28aae7a5effe85fa8e3851dd65983aedd  expert-thinking.md
+3ab52bd1d6089b40d839402bae2245e05445831f66ca25822b6c2d774ee95d25  professional-grammar.md
+44fdab44c7ace7e43c3730a8a18fc2a82f0d6c5629884f5a11d68b453e04f25a  professional-software-design.md
+d02079ee49b662af97b8d7cf7051b97fc4e3caf1b9544541d111d8e19d6de424  vibe-coding-slops.md
+43097906a24d5edb57db4aa0d291e28659e2435d22f288b977318326d8201d6d  vulnerability-protection.md
+
+Verification: run sha256sum -c references/original/SHA256SUMS.txt from repo root.
