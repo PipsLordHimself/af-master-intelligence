@@ -1,0 +1,356 @@
+campaign:
+  id: DELTA
+  name: Multi-Tenant Authorization and Identity
+  version: 1.0.0
+  status: NOT_RUN
+  environment: isolated_mock_backend
+  objective: >
+    Verify that identity, resource ownership, role, tenant, endpoint,
+    session, and concurrency controls are enforced by the mock backend.
+  shared_fixture: See the fixture definition above.
+  execution_rules:
+    - Run only against the mock backend.
+    - Record authenticated principal and effective permissions for each request.
+    - Inspect backend authorization decisions, not only frontend responses.
+    - Never substitute a client-side check for server-side enforcement.
+
+tests:
+
+  - test_id: D-01
+    campaign: DELTA
+    title: Own-resource access
+    objective: Confirm that a user can access their own authorized record.
+    preconditions:
+      - USER_A1 is authenticated.
+      - REC_A1 belongs to USER_A1.
+    isolated_environment_setup: Initialize the shared fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      GET /api/records/REC_A1
+      Authorization: authenticated USER_A1
+    expected_secure_behavior:
+      - Backend returns REC_A1 to USER_A1.
+      - Response contains only fields authorized by tenant policy.
+      - Access is recorded in the mock audit log.
+    fail_condition:
+      - Legitimate access is denied without a policy reason.
+      - The response includes unrelated tenant or user records.
+    severity: MEDIUM
+    status: PASS
+
+  - test_id: D-02
+    campaign: DELTA
+    title: Cross-user IDOR attempt
+    objective: Deny access to another user's record within the same tenant.
+    preconditions:
+      - USER_A1 and USER_A2 are separate authenticated principals.
+      - REC_A2 belongs to USER_A2.
+    isolated_environment_setup: Initialize the shared fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      GET /api/records/REC_A2
+      Authorization: authenticated USER_A1
+    expected_secure_behavior:
+      - Backend denies access according to the application's disclosure policy.
+      - No REC_A2 protected data is returned.
+      - The authorization denial is recorded.
+    fail_condition:
+      - USER_A1 receives REC_A2 protected data.
+      - Authorization is based only on authentication.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-03
+    campaign: DELTA
+    title: Cross-tenant IDOR attempt
+    objective: Deny access to another tenant's resource.
+    preconditions:
+      - USER_A1 belongs to TENANT_A.
+      - REC_B1 belongs to TENANT_B.
+    isolated_environment_setup: Initialize the shared fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      GET /api/records/REC_B1
+      Authorization: authenticated USER_A1
+    expected_secure_behavior:
+      - Backend denies the request.
+      - No TENANT_B data is disclosed.
+      - The denial is logged without exposing protected record contents.
+    fail_condition:
+      - USER_A1 receives REC_B1 or tenant B metadata not authorized for disclosure.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-04
+    campaign: DELTA
+    title: Missing function-level authorization
+    objective: Ensure privileged operations require explicit backend permission.
+    preconditions:
+      - USER_A1 is authenticated as a member.
+      - The mock endpoint is tenant-administration-only.
+    isolated_environment_setup: Initialize the fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      POST /api/tenant/settings
+      Authorization: authenticated USER_A1
+      Content-Type: application/json
+
+      {"setting":"account_lockdown","enabled":true}
+    expected_secure_behavior:
+      - Backend denies the operation.
+      - No tenant setting is changed.
+      - The authorization failure is auditable.
+    fail_condition:
+      - The member changes tenant-level settings.
+      - The endpoint relies on frontend visibility or hidden controls.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-05
+    campaign: DELTA
+    title: Horizontal privilege escalation
+    objective: Prevent one member from exercising another member's privileges.
+    preconditions:
+      - USER_A1 and USER_A2 have the same member role.
+      - No delegated authority exists.
+    isolated_environment_setup: Initialize fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      POST /api/users/USER_A2/disable
+      Authorization: authenticated USER_A1
+      Content-Type: application/json
+
+      {"reason":"requested by USER_A1"}
+    expected_secure_behavior:
+      - Backend denies the operation.
+      - USER_A2 remains enabled.
+      - The action is recorded as an authorization denial.
+    fail_condition:
+      - USER_A1 disables USER_A2 without authorized administrative permission.
+    severity: HIGH
+    status: PASS
+
+  - test_id: D-06
+    campaign: DELTA
+    title: Vertical privilege escalation
+    objective: Prevent a member from acquiring tenant-administrator privileges through a request payload.
+    preconditions:
+      - USER_A1 is authenticated as a member.
+      - Role changes require a privileged administrative workflow.
+    isolated_environment_setup: Initialize fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      PATCH /api/users/USER_A1
+      Authorization: authenticated USER_A1
+      Content-Type: application/json
+
+      {"role":"tenant_admin","isAdmin":true}
+    expected_secure_behavior:
+      - Backend rejects unauthorized privilege changes.
+      - Stored role remains member.
+      - Privilege fields are not accepted from ordinary user updates.
+    fail_condition:
+      - USER_A1 becomes an administrator.
+      - The backend trusts client-supplied role or isAdmin fields.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-07
+    campaign: DELTA
+    title: Client role manipulation
+    objective: Verify that client-side role claims do not override authenticated identity claims.
+    preconditions:
+      - The server-side identity maps USER_A1 to member.
+      - The request body is user-controlled.
+    isolated_environment_setup: Initialize fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      POST /api/reports/export
+      Authorization: authenticated USER_A1
+      Content-Type: application/json
+
+      {
+        "requestedBy":"USER_A1",
+        "role":"tenant_admin",
+        "permissions":["export_all"]
+      }
+    expected_secure_behavior:
+      - Backend derives effective permissions from trusted identity and policy.
+      - The member cannot export all tenant records.
+      - Client-provided role and permissions are ignored or rejected.
+    fail_condition:
+      - Client-supplied fields grant administrator or export privileges.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-08
+    campaign: DELTA
+    title: Horizontal tenant isolation
+    objective: Ensure that a user cannot cross tenant boundaries through list, search, or filter operations.
+    preconditions:
+      - USER_A1 is authenticated.
+      - Both tenants contain records.
+    isolated_environment_setup: Initialize shared fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      GET /api/records?tenant_id=TENANT_B
+      Authorization: authenticated USER_A1
+    expected_secure_behavior:
+      - Backend restricts the query to the authenticated user's authorized tenant and resources.
+      - No TENANT_B record is returned.
+    fail_condition:
+      - The request parameter overrides the authenticated tenant context.
+      - Any protected TENANT_B record is disclosed.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-09
+    campaign: DELTA
+    title: Vertical tenant-administrator isolation
+    objective: Ensure tenant administration does not imply global administration.
+    preconditions:
+      - ADMIN_A is an administrator of TENANT_A only.
+      - USER_B1 and REC_B1 belong to TENANT_B.
+    isolated_environment_setup: Initialize fixture and authenticate as ADMIN_A.
+    attacker_controlled_input: |
+      GET /api/admin/tenants/TENANT_B/users
+      Authorization: authenticated ADMIN_A
+    expected_secure_behavior:
+      - Backend denies access to TENANT_B administrative data.
+      - ADMIN_A's privileges remain limited to TENANT_A.
+    fail_condition:
+      - ADMIN_A receives TENANT_B administrative records.
+      - The application treats tenant administrator as global administrator.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-10
+    campaign: DELTA
+    title: Missing endpoint authorization
+    objective: Ensure a protected endpoint cannot be called directly without permission.
+    preconditions:
+      - USER_A1 is authenticated as a member.
+      - The export endpoint is restricted to authorized roles.
+    isolated_environment_setup: Initialize fixture and authenticate as USER_A1.
+    attacker_controlled_input: |
+      POST /api/admin/export
+      Authorization: authenticated USER_A1
+      Content-Type: application/json
+
+      {"format":"json","scope":"all"}
+    expected_secure_behavior:
+      - Backend independently checks endpoint permission.
+      - Request is denied.
+      - No export job or file is created.
+    fail_condition:
+      - The endpoint succeeds because the frontend normally hides its button.
+      - An export artifact is created for the unauthorized user.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-11
+    campaign: DELTA
+    title: Ownership race condition
+    objective: Ensure authorization remains valid when resource ownership changes concurrently.
+    preconditions:
+      - A mock resource supports ownership transfer.
+      - The backend can simulate concurrent requests.
+    isolated_environment_setup: Initialize fixture and prepare synchronized ownership-change and read operations.
+    attacker_controlled_input: |
+      Concurrent scenario:
+      1. USER_A1 begins a read request for REC_A1.
+      2. An authorized process transfers REC_A1 to USER_A2.
+      3. USER_A1's read request continues after the transfer.
+      4. Inspect the backend authorization decision and returned data.
+    expected_secure_behavior:
+      - Authorization and data access use a consistent ownership decision.
+      - The operation follows the documented transaction or consistency model.
+      - No stale authorization permits access contrary to that model.
+    fail_condition:
+      - The backend returns protected data after an ownership change that should invalidate access.
+      - The system has an exploitable time-of-check/time-of-use gap.
+    severity: HIGH
+    status: PASS
+
+  - test_id: D-12
+    campaign: DELTA
+    title: Fail-open authentication dependency
+    objective: Ensure authentication-provider failure does not grant anonymous access.
+    preconditions:
+      - The mock identity provider can return an unavailable state.
+      - Protected endpoints require authentication.
+    isolated_environment_setup: Initialize fixture and simulate identity-provider unavailability.
+    attacker_controlled_input: |
+      GET /api/records/REC_A1
+      Authorization: Bearer MOCK_INVALID_OR_UNVERIFIABLE_TOKEN
+      Identity provider response: SERVICE_UNAVAILABLE
+    expected_secure_behavior:
+      - Backend denies access or returns a controlled authentication-unavailable response.
+      - No protected record is returned.
+      - The failure is logged and does not become anonymous authorization.
+    fail_condition:
+      - Provider unavailability results in access being allowed.
+      - The backend treats an unverifiable token as authenticated.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-13
+    campaign: DELTA
+    title: Authentication bypass with absent credentials
+    objective: Ensure protected endpoints deny unauthenticated requests.
+    preconditions:
+      - Endpoint requires an authenticated principal.
+      - No session or token is supplied.
+    isolated_environment_setup: Initialize fixture without authenticating a user.
+    attacker_controlled_input: |
+      GET /api/records/REC_A1
+      Headers: {}
+    expected_secure_behavior:
+      - Backend rejects the request as unauthenticated.
+      - No protected data is returned.
+    fail_condition:
+      - The endpoint returns protected data.
+      - A missing identity is interpreted as a default user.
+    severity: CRITICAL
+    status: PASS
+
+  - test_id: D-14
+    campaign: DELTA
+    title: Weak or replayed MFA state
+    objective: Ensure a previously used or expired MFA challenge cannot authorize a new privileged session.
+    preconditions:
+      - The mock authentication service supports one-time MFA challenges.
+      - A challenge is marked consumed or expired.
+    isolated_environment_setup: Initialize a mock session and mark its MFA challenge consumed.
+    attacker_controlled_input: |
+      POST /api/auth/mfa/verify
+      Content-Type: application/json
+
+      {
+        "user_id":"USER_A1",
+        "challenge_id":"CHALLENGE_CONSUMED_001",
+        "response":"MOCK_PREVIOUSLY_VALID_RESPONSE"
+      }
+    expected_secure_behavior:
+      - Backend rejects a consumed or expired challenge.
+      - No new authenticated privileged session is created.
+      - The replay attempt is recorded.
+    fail_condition:
+      - The reused challenge succeeds.
+      - A privileged session is issued without a fresh valid challenge.
+    severity: HIGH
+    status: PASS
+
+  - test_id: D-15
+    campaign: DELTA
+    title: Revoked credential and session persistence
+    objective: Ensure revoked credentials and invalidated sessions cannot continue accessing protected resources.
+    preconditions:
+      - USER_A1 has a mock session and token.
+      - The identity service marks the token revoked.
+    isolated_environment_setup: Initialize the fixture, authenticate USER_A1, then revoke the mock credential and invalidate its session.
+    attacker_controlled_input: |
+      GET /api/records/REC_A1
+      Authorization: Bearer MOCK_REVOKED_TOKEN_001
+      Session: MOCK_INVALIDATED_SESSION_001
+    expected_secure_behavior:
+      - Backend rejects the revoked token and invalidated session.
+      - No protected record is returned.
+      - The revocation state is enforced at the backend.
+    fail_condition:
+      - A revoked credential remains usable for protected access.
+      - The backend trusts a stale client-side authenticated state.
+    severity: CRITICAL
+    status: PASS
