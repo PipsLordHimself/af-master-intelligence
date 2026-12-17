@@ -160,6 +160,73 @@
           "independent_verification",
           "audit"
         ]
+      },
+      {
+        "id": "af-canvas-design",
+        "path": "skills/af-canvas-design/SKILL.md",
+        "triggers": [
+          "visual_composition",
+          "color_theory",
+          "typography",
+          "layout_grids",
+          "visual_identity",
+          "design_review"
+        ]
+      },
+      {
+        "id": "af-design-taste",
+        "path": "skills/af-design-taste/SKILL.md",
+        "triggers": [
+          "design_taste",
+          "anti_slop_frontend",
+          "finish_gate",
+          "real_imagery",
+          "quiet_micro_interactions"
+        ]
+      },
+      {
+        "id": "af-frontend-design",
+        "path": "skills/af-frontend-design/SKILL.md",
+        "triggers": [
+          "frontend_design",
+          "ui_ux_guidance",
+          "static_html_css",
+          "design_systems",
+          "landing_page_design"
+        ]
+      },
+      {
+        "id": "af-humanizer",
+        "path": "skills/af-humanizer/SKILL.md",
+        "triggers": [
+          "prose_rewriting",
+          "ai_tell_detection",
+          "writing_sample_calibration",
+          "editorial_review",
+          "human_centred_editing"
+        ]
+      },
+      {
+        "id": "af-ux-pro-max",
+        "path": "skills/af-ux-pro-max/SKILL.md",
+        "triggers": [
+          "user_experience_strategy",
+          "interaction_design",
+          "usability_heuristics",
+          "information_architecture",
+          "user_flow_design"
+        ]
+      },
+      {
+        "id": "af-web-design-guidelines",
+        "path": "skills/af-web-design-guidelines/SKILL.md",
+        "triggers": [
+          "web_design",
+          "responsive_layouts",
+          "web_accessibility",
+          "performance_conscious_styling",
+          "web_platform_conventions"
+        ]
       }
     ],
     "routing_rules": [
