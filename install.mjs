@@ -12,25 +12,27 @@ const REPO_ROOT = __dirname;
 
 const VERSION = fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf-8').trim();
 
+// OpenCode is written last because it watches its skills directory and may
+// reload as soon as the skill appears there.
 const TARGETS = [
-  { 
-    name: 'Codex', 
+  {
+    name: 'Codex',
     path: path.join(process.env.HOME || process.env.USERPROFILE, '.codex', 'skills', 'af-master-intelligence'),
     isGlobal: true,
   },
-  { 
-    name: 'OpenCode', 
-    path: path.join(process.env.HOME || process.env.USERPROFILE, '.opencode', 'skills', 'af-master-intelligence'),
-    isGlobal: true,
-  },
-  { 
-    name: 'Claude Code', 
+  {
+    name: 'Claude Code',
     path: path.join(process.env.HOME || process.env.USERPROFILE, '.claude', 'skills', 'af-master-intelligence'),
     isGlobal: true,
   },
-  { 
-    name: 'Cursor', 
+  {
+    name: 'Cursor',
     path: path.join(process.env.HOME || process.env.USERPROFILE, '.cursor', 'skills', 'af-master-intelligence'),
+    isGlobal: true,
+  },
+  {
+    name: 'OpenCode',
+    path: path.join(process.env.HOME || process.env.USERPROFILE, '.opencode', 'skills', 'af-master-intelligence'),
     isGlobal: true,
   },
 ];
@@ -158,20 +160,47 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
 
     console.log(`\n📦 Installing to ${target.name}...`);
 
+    // Keep staging outside the watched skills/ directory so agents do not
+    // discover a half-built skill. Same volume, so the final rename is atomic.
+    const agentRoot = path.dirname(path.dirname(target.path));
+    const stagingPath = path.join(agentRoot, `.afmi-staging-${process.pid}`);
+    const backupPath = path.join(agentRoot, `.afmi-backup-${process.pid}`);
     try {
+      // Build the complete skill in a staging directory first so an
+      // interrupted run can never leave a half-copied installation.
+      fs.rmSync(stagingPath, { recursive: true, force: true });
+      fs.rmSync(backupPath, { recursive: true, force: true });
+      fs.mkdirSync(stagingPath, { recursive: true });
+
       let method = 'copy';
       for (const item of SOURCE_ITEMS) {
         const srcPath = path.join(REPO_ROOT, item);
-        const dest = path.join(target.path, item);
+        const dest = path.join(stagingPath, item);
         method = fs.lstatSync(srcPath).isDirectory()
           ? symlinkOrCopy(item, dest)
           : copyFile(srcPath, dest);
       }
 
+      fs.mkdirSync(path.dirname(target.path), { recursive: true });
+      const existing = fs.lstatSync(target.path, { throwIfNoEntry: false });
+      if (existing) {
+        fs.renameSync(target.path, backupPath);
+      }
+      try {
+        fs.renameSync(stagingPath, target.path);
+      } catch (swapError) {
+        if (existing && fs.existsSync(backupPath)) {
+          fs.renameSync(backupPath, target.path);
+        }
+        throw swapError;
+      }
+      fs.rmSync(backupPath, { recursive: true, force: true });
+
       const version = readVersion(target.path);
       console.log(`   ✅ ${target.name} — v${version} (${method})`);
       synced++;
     } catch (e) {
+      fs.rmSync(stagingPath, { recursive: true, force: true });
       console.error(`   ❌ ${target.name}: ${e.message}`);
       errors++;
     }
@@ -205,6 +234,7 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
     console.log(`✅ Installation complete! ${synced} target(s) synced to v${VERSION}`);
   } else {
     console.log(`⚠️  Installation completed with ${errors} error(s)`);
+    process.exitCode = 1;
   }
   console.log('='.repeat(50));
 }
