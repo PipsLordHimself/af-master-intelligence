@@ -63,8 +63,10 @@ and compatibility contract have been established.
 - Added hard rule at top of body: "For any frontend, UI, animation or 3D work, read references/frontend-excellence.md before writing code."
 - `plugin.json` routing updated with 6 new modules (15 total)
 
-### Fixed — Reference Layout
+### Fixed — Discovery and Reference Layout
 
+- Quoted the root `SKILL.md` frontmatter `description` so registry parsers accept the embedded `work: web design` colon; added YAML frontmatter validation to `assemble_and_validate.py`
+- `assemble_and_validate.py` now reads its version from `VERSION` instead of a hardcoded `2.0.0`
 - Added `.md` extension to all reference files that lacked one
 - Verified all links in SKILL.md resolve (2 broken asset links in humanizer README noted, assets not copied from upstream)
 - Removed empty `references/original/references/` directory

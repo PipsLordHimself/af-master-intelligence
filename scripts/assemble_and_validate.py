@@ -28,7 +28,8 @@ from pathlib import Path
 from typing import Any
 
 
-VERSION = "2.0.0"
+VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
+VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.is_file() else "2.0.0"
 
 CAMPAIGNS = {
     "alpha": ("A-", 15),
@@ -635,6 +636,83 @@ def validate_references(repo_root: Path) -> list[str]:
     return errors
 
 
+def validate_skill_frontmatter(repo_root: Path) -> list[str]:
+    """Require valid YAML frontmatter with non-empty name and description.
+
+    Registry tooling (npx skills) parses this block as YAML. An unquoted colon
+    followed by a space inside the description makes the whole skill
+    undiscoverable while plain text checks still pass, so parse it here.
+    """
+    errors: list[str] = []
+    skill = repo_root / "SKILL.md"
+
+    if not skill.is_file():
+        return [f"{skill}: required file is missing"]
+
+    try:
+        lines = skill.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as exc:
+        return [f"{skill}: unreadable: {exc}"]
+
+    if not lines or lines[0].strip() != "---":
+        return [f"{skill}: missing YAML frontmatter opener"]
+
+    try:
+        end = next(
+            index for index in range(1, len(lines))
+            if lines[index].strip() == "---"
+        )
+    except StopIteration:
+        return [f"{skill}: missing YAML frontmatter closer"]
+
+    frontmatter = "\n".join(lines[1:end])
+
+    try:
+        import yaml as _yaml  # type: ignore
+    except Exception:
+        _yaml = None
+
+    if _yaml is None:
+        # Minimal fallback: reject an unquoted plain scalar containing ": ",
+        # the compact-mapping error that breaks registry parsers.
+        for raw in lines[1:end]:
+            if raw.startswith((" ", "\t")):
+                continue
+            match = re.match(r"^[A-Za-z0-9_-]+\s*:\s*(.*)$", raw)
+            if match:
+                value = match.group(1).strip()
+                if value and value[0] not in "\"'|>[{":
+                    if ": " in value:
+                        errors.append(
+                            f"{skill}: unquoted ': ' in YAML frontmatter "
+                            "value; quote the value"
+                        )
+        return errors
+
+    try:
+        data = _yaml.safe_load(frontmatter)
+    except Exception as exc:
+        return [f"{skill}: invalid YAML frontmatter: {exc}"]
+
+    if not isinstance(data, dict):
+        return [f"{skill}: YAML frontmatter must be a mapping"]
+
+    for key in ("name", "description"):
+        value = data.get(key)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(
+                f"{skill}: frontmatter key {key} must be a non-empty string"
+            )
+
+    if isinstance(data.get("name"), str) and data["name"] != "af-master-intelligence":
+        errors.append(
+            f"{skill}: frontmatter name must be 'af-master-intelligence', "
+            f"found {data['name']!r}"
+        )
+
+    return errors
+
+
 def validate_plugin(repo_root: Path) -> list[str]:
     errors: list[str] = []
     plugin = repo_root / "plugin.json"
@@ -690,7 +768,7 @@ def print_report(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Assemble and validate AF Master Intelligence v2.0.0"
+        description=f"Assemble and validate AF Master Intelligence v{VERSION}"
     )
     parser.add_argument(
         "--target-dir",
@@ -746,6 +824,12 @@ def main() -> int:
         else:
             failed.append(f"Missing directory: {repo_root / relative}")
 
+    frontmatter_errors = validate_skill_frontmatter(repo_root)
+    if frontmatter_errors:
+        failed.extend(frontmatter_errors)
+    else:
+        passed.append("SKILL.md has valid YAML frontmatter (name, description)")
+
     plugin_errors = validate_plugin(repo_root)
     if plugin_errors:
         failed.extend(plugin_errors)
@@ -783,7 +867,7 @@ def main() -> int:
         failed.append(f"Missing legacy SHA-256 manifest: {manifest}")
 
     print_report(
-        "AF MASTER INTELLIGENCE v2.0.0 VALIDATION",
+        f"AF MASTER INTELLIGENCE v{VERSION} VALIDATION",
         passed,
         failed,
     )

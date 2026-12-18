@@ -3,3 +3,5 @@ screenshots/
 palette.json
 palette.css
 *.out
+__pycache__/
+*.pyc
