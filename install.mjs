@@ -77,7 +77,9 @@ function copyFile(src, dest) {
   if (!fs.existsSync(destDir)) {
     fs.mkdirSync(destDir, { recursive: true });
   }
-  fs.copyFileSync(path.join(REPO_ROOT, src), dest);
+  // Handle both relative and absolute source paths
+  const srcPath = path.isAbsolute(src) ? src : path.join(REPO_ROOT, src);
+  fs.copyFileSync(srcPath, dest);
   return 'copy';
 }
 
