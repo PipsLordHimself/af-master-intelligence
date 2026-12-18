@@ -69,7 +69,7 @@ and compatibility contract have been established.
 - `assemble_and_validate.py` now reads its version from `VERSION` instead of a hardcoded `2.0.0`
 - `verify-install.mjs` now checks expected version, bundled scripts and directories, SKILL.md frontmatter validity, and the `af-master-intelligence` slug in the global registry output
 - `install.mjs` now bundles the complete runtime so `scripts/check-links.mjs`, `scripts/palette.mjs`, `scripts/contrast.mjs`, and `assemble_and_validate.py` work from the installed copy
-- Tracked `changelog/.gitkeep` so fresh clones pass the validator's required-directory check
+- Tracked `.gitkeep` in `changelog/`, `references/security/`, and `references/assurance/` so fresh clones pass the validator's required-directory check
 - Added `.md` extension to all reference files that lacked one
 - Verified all links in SKILL.md resolve (2 broken asset links in humanizer README noted, assets not copied from upstream)
 - Removed empty `references/original/references/` directory
