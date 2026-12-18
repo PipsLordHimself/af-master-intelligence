@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/** screenshot.mjs -- Playwright screenshots at device matrix */
+
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+async function main() {
+  const url = process.argv[2];
+  const outDir = process.argv[3] || 'screenshots';
+
+  if (!url) {
+    console.error('Usage: node scripts/screenshot.mjs <url> [outDir]');
+    process.exit(1);
+  }
+
+  let playwright;
+  try {
+    const mod = await import('playwright');
+    playwright = mod.default || mod;
+  } catch {
+    console.error('❌ Playwright not installed. Run: npm i -D playwright');
+    process.exit(1);
+  }
+
+  const devices = [
+    { name: 'phone-small', viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true },
+    { name: 'phone-modern', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { name: 'tablet', viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true },
+    { name: 'laptop', viewport: { width: 1280, height: 800 } },
+    { name: 'desktop', viewport: { width: 1440, height: 900 } },
+    { name: 'desktop-wide', viewport: { width: 1920, height: 1080 } },
+    { name: 'phone-touch', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { name: 'reduced-motion', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' },
+  ];
+
+  const browser = await playwright.chromium.launch({ headless: true });
+  const errors = [];
+
+  if (!fs.existsSync(outDir)) {
+    fs.mkdirSync(outDir, { recursive: true });
+  }
+
+  for (const device of devices) {
+    const context = await browser.newContext({
+      viewport: device.viewport,
+      isMobile: device.isMobile,
+      hasTouch: device.hasTouch,
+      reducedMotion: device.reducedMotion,
+      colorScheme: 'light',
+    });
+
+    const page = await context.newPage();
+    
+    try {
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForLoadState('domcontentloaded');
+      await page.waitForTimeout(500); // Let animations settle
+
+      // Light mode
+      await page.screenshot({ 
+        path: path.join(outDir, `${device.name}-light.png`), 
+        fullPage: true 
+      });
+
+      // Dark mode
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.waitForTimeout(200);
+      await page.screenshot({ 
+        path: path.join(outDir, `${device.name}-dark.png`), 
+        fullPage: true 
+      });
+
+      // Check for console errors
+      const errors = [];
+      page.on('console', msg => {
+        if (msg.type() === 'error') {
+          errors.push(msg.text());
+        }
+      });
+      page.on('pageerror', err => {
+        errors.push(err.message);
+      });
+
+      if (errors.length > 0) {
+        console.warn(`⚠️  ${device.name}: ${errors.length} console error(s)`);
+        errors.forEach(e => console.warn(`   ${e}`));
+      }
+
+      console.log(`✅ ${device.name} (${device.viewport.width}x${device.viewport.height})`);
+    } catch (err) {
+      console.error(`❌ ${device.name}: ${err.message}`);
+      errors.push({ device: device.name, error: err.message });
+    } finally {
+      await context.close();
+    }
+  }
+
+  await browser.close();
+
+  if (errors.length > 0) {
+    console.error('\n❌ SCREENSHOT ERRORS:');
+    errors.forEach(e => console.error(`  ${e.device}: ${e.error}`));
+    process.exit(1);
+  } else {
+    console.log(`\n✅ Screenshots saved to ${outDir}/`);
+    process.exit(0);
+  }
+}
+
+main().catch(err => {
+  console.error('Fatal error:', err);
+  process.exit(1);
+});

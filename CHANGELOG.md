@@ -6,6 +6,81 @@ The format follows Keep a Changelog conventions where practical.
 Versioning follows Semantic Versioning where a distributable release
 and compatibility contract have been established.
 
+## [2.0.1] — 2026-12-18
+
+### Added — Frontend Excellence & Cross-Device Support
+
+- **Five new design modules** under `skills/`:
+  - `af-frontend-design` — Frontend implementation, design systems, static HTML/CSS
+  - `af-design-taste` — Design taste, anti-slop, finish gate
+  - `af-ux-pro-max` — UX strategy, interaction design, usability heuristics
+  - `af-canvas-design` — Visual composition, color theory, typography, layout grids
+  - `af-web-design-guidelines` — Web platform, responsive, accessibility, performance
+
+- **Five new reference files** under `references/`:
+  - `frontend-excellence.md` — Mandatory entry point, finish gate, stack recipes
+  - `frontend-libraries.md` — 20-library catalogue with install commands and recipes
+  - `frontend-design-language.md` — Type pairing, spacing scale, palette method, transferable moves
+  - `frontend-motion-and-perf.md` — Easing, duration, reduced motion, performance budgets
+  - `frontend-device-compat.md` — Device gate checklist (Phase 5.1)
+
+- **New `af-humanizer` module** under `skills/` — Prose rewriting, 26-pattern AI tell detection, writing sample calibration, editorial review
+
+- **Cross-platform verification scripts** (`scripts/`):
+  - `check-links.mjs` — Validates all markdown links
+  - `contrast.mjs` — WCAG AA contrast checker for palette.json
+  - `palette.mjs` — Golden-rule palette generator with CSS token output
+  - `screenshot.mjs` — Playwright screenshots at device matrix
+  - `verify-install.mjs` — Confirms skill installed and discoverable across agents
+
+- **Cross-platform installer** (`install.mjs`):
+  - Symlinks to all four agent skill directories (Codex, OpenCode, Claude Code, Cursor)
+  - Idempotent, symlink-first, copy fallback
+  - `--project` flag for project-level install (AGENTS.md snippet + project command)
+  - `--update` flag for version bump
+  - `--no-hooks` safe mode
+
+- **Cross-agent auto-priming**:
+  - `docs/AGENTS-snippet.md` — Ready-to-paste snippet for project AGENTS.md
+  - `.opencode/commands/prime-af-mi.md` — Project command for one-shot priming
+  - `npx skills add` global registry integration
+
+- **External skill integrations preserved** under `references/integrations/`:
+  - ECC v2.2.3: `tdd-workflow`, `security-review` (MIT)
+  - Humanizer v5.0.0: 26-pattern prose rewriter (MIT, Snyk Critical warning retained)
+  - SHA-256 manifest at `references/integrations/SHA256SUMS.txt`
+  - Provenance docs (`UPSTREAM.md`) with install commands and rationale
+
+- **Documentation**:
+  - `README.md` — Full project overview, quick start, architecture, verification
+  - `docs/AGENTS-snippet.md` — Auto-prime snippet for project AGENTS.md
+  - `references/opencode-notes.md` — Verified opencode skill loading paths
+  - `VERSION` file (2.0.1)
+  - `package.json` with npm scripts for all verification tools
+
+### Changed — Skill Auto-Triggering
+
+- Root `SKILL.md` description updated to trigger on: websites, frontend, UI, landing pages, animation, 3D/WebGL, scroll effects, components
+- Added hard rule at top of body: "For any frontend, UI, animation or 3D work, read references/frontend-excellence.md before writing code."
+- `plugin.json` routing updated with 6 new modules (15 total)
+
+### Fixed — Reference Layout
+
+- Added `.md` extension to all reference files that lacked one
+- Verified all links in SKILL.md resolve (2 broken asset links in humanizer README noted, assets not copied from upstream)
+- Removed empty `references/original/references/` directory
+
+### Added — opencode Integration Notes
+
+- `references/opencode-notes.md` — Verified opencode skill loading paths, command structure, config locations, and auto-priming strategy
+
+### Added — Version & Packaging
+
+- `VERSION` file (2.0.1)
+- `package.json` with npm scripts for all verification tools
+- `install.mjs` cross-platform installer (Node, Windows/macOS/Linux)
+- `CHANGELOG.md` v2.0.1 entry
+
 ## [2.0.0] — 2026-11-26
 
 ### Status
