@@ -31,15 +31,17 @@ Run this in any project to make the skill available:
 git clone https://github.com/PipsLordHimself/af-master-intelligence.git
 cd af-master-intelligence
 
-# Run the installer (cross-platform, idempotent)
-node install.mjs --project
+# Install into another project (or run from inside the target project)
+node install.mjs --project ../my-app
 ```
 
 This will:
-1. Symlink the skill to your local agent directories (`~/.codex/skills/`, `~/.opencode/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`)
-2. Append this snippet to your project's `AGENTS.md` (or create it)
+1. Install a project-local copy/symlink of the skill into `<project>/.codex/skills/`, `<project>/.opencode/skills/`, `<project>/.claude/skills/`, and `<project>/.cursor/skills/`
+2. Append the auto-prime snippet to `<project>/AGENTS.md` (or create it)
 3. Create a project command `.opencode/commands/prime-af-mi.md` for one-shot priming
-4. Run verification to confirm everything is linked correctly
+4. Run `verify-install.mjs --project <project>` to confirm everything is present
+
+Project mode does not modify global agent directories.
 
 ---
 
@@ -50,11 +52,11 @@ If you prefer not to run the installer, add this to your project's `.opencode/co
 ```markdown
 # Prime AF Master Intelligence Context
 
-LOAD the af-master-intelligence skill from the project references.
+The af-master-intelligence skill is installed at .opencode/skills/af-master-intelligence in this project.
 For any frontend, UI, animation or 3D work, read references/frontend-excellence.md first.
 ```
 
-Then run `node install.mjs --project` from the af-master-intelligence repo root to symlink the skill and update your `AGENTS.md`.
+Then run `node install.mjs --project` from the af-master-intelligence repo root (or `node install.mjs --project <project-dir>`) to install the skill and update `AGENTS.md`.
 
 ---
 

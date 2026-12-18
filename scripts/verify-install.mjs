@@ -10,12 +10,27 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const TARGETS = [
-  { name: 'Codex', path: path.join(process.env.HOME || process.env.USERPROFILE, '.codex', 'skills', 'af-master-intelligence') },
-  { name: 'OpenCode', path: path.join(process.env.HOME || process.env.USERPROFILE, '.opencode', 'skills', 'af-master-intelligence') },
-  { name: 'Claude Code', path: path.join(process.env.HOME || process.env.USERPROFILE, '.claude', 'skills', 'af-master-intelligence') },
-  { name: 'Cursor', path: path.join(process.env.HOME || process.env.USERPROFILE, '.cursor', 'skills', 'af-master-intelligence') },
-];
+const args = process.argv.slice(2);
+const projectIndex = args.indexOf('--project');
+const isProject = projectIndex !== -1;
+const nextArg = isProject ? args[projectIndex + 1] : undefined;
+const projectDir = isProject
+  ? path.resolve(nextArg && !nextArg.startsWith('--') ? nextArg : process.cwd())
+  : null;
+
+const TARGETS = isProject
+  ? [
+      { name: 'Codex', path: path.join(projectDir, '.codex', 'skills', 'af-master-intelligence') },
+      { name: 'OpenCode', path: path.join(projectDir, '.opencode', 'skills', 'af-master-intelligence') },
+      { name: 'Claude Code', path: path.join(projectDir, '.claude', 'skills', 'af-master-intelligence') },
+      { name: 'Cursor', path: path.join(projectDir, '.cursor', 'skills', 'af-master-intelligence') },
+    ]
+  : [
+      { name: 'Codex', path: path.join(process.env.HOME || process.env.USERPROFILE, '.codex', 'skills', 'af-master-intelligence') },
+      { name: 'OpenCode', path: path.join(process.env.HOME || process.env.USERPROFILE, '.opencode', 'skills', 'af-master-intelligence') },
+      { name: 'Claude Code', path: path.join(process.env.HOME || process.env.USERPROFILE, '.claude', 'skills', 'af-master-intelligence') },
+      { name: 'Cursor', path: path.join(process.env.HOME || process.env.USERPROFILE, '.cursor', 'skills', 'af-master-intelligence') },
+    ];
 
 const REQUIRED_FILES = [
   'SKILL.md',
@@ -77,7 +92,7 @@ function checkTarget(target) {
 }
 
 function main() {
-  console.log('🔍 Verifying AF Master Intelligence installation...\n');
+  console.log(`🔍 Verifying AF Master Intelligence installation${isProject ? ` (project: ${projectDir})` : ''}...\n`);
 
   const results = TARGETS.map(checkTarget);
   let allOk = true;
@@ -107,19 +122,32 @@ function main() {
     console.log();
   }
 
-  // Check global skills registry
-  console.log('🔍 Checking global skills registry (npx skills list -g)...');
-  try {
-    const output = execSync('npx skills list -g 2>&1', { encoding: 'utf-8', timeout: 30000 });
-    const hasAfMi = output.includes('AF Master Intelligence');
-    if (hasAfMi) {
-      console.log('✅ AF Master Intelligence found in global skills registry');
-    } else {
-      console.log('⚠️  AF Master Intelligence NOT found in global skills registry (advisory)');
-      console.log('   Run: npx skills add PipsLordHimself/af-master-intelligence --global --agent "*"');
+  if (isProject) {
+    const agentsPath = path.join(projectDir, 'AGENTS.md');
+    const hasSnippet = fs.existsSync(agentsPath) &&
+      fs.readFileSync(agentsPath, 'utf-8').includes('af-master-intelligence');
+    console.log(`${hasSnippet ? '✅' : '❌'} AGENTS.md snippet in ${agentsPath}`);
+    if (!hasSnippet) allOk = false;
+
+    const cmdPath = path.join(projectDir, '.opencode', 'commands', 'prime-af-mi.md');
+    const hasCommand = fs.existsSync(cmdPath);
+    console.log(`${hasCommand ? '✅' : '❌'} Project command at ${cmdPath}`);
+    if (!hasCommand) allOk = false;
+  } else {
+    // Check global skills registry (advisory: file installs are the hard gate)
+    console.log('🔍 Checking global skills registry (npx skills list -g)...');
+    try {
+      const output = execSync('npx skills list -g 2>&1', { encoding: 'utf-8', timeout: 30000 });
+      const hasAfMi = output.includes('AF Master Intelligence');
+      if (hasAfMi) {
+        console.log('✅ AF Master Intelligence found in global skills registry');
+      } else {
+        console.log('⚠️  AF Master Intelligence NOT found in global skills registry (advisory)');
+        console.log('   Run: npx skills add PipsLordHimself/af-master-intelligence --global --agent "*"');
+      }
+    } catch (e) {
+      console.log('⚠️  Could not check global skills registry (advisory):', e.message);
     }
-  } catch (e) {
-    console.log('⚠️  Could not check global skills registry (advisory):', e.message);
   }
 
   console.log('\n' + '='.repeat(50));

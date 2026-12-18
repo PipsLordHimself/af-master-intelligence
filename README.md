@@ -29,14 +29,17 @@ node scripts/verify-install.mjs
 
 ### Project-Level Install (Recommended)
 
-Run inside any project to make the skill available there:
+Run inside any project to make the skill available there without touching global agent directories:
 
 ```bash
-# From the af-master-intelligence repo root
-node install.mjs --project
+# From the af-master-intelligence repo root, targeting another project
+node install.mjs --project ../my-app
+
+# Or from the target project, pointing at the installer
+node path/to/af-master-intelligence/install.mjs --project
 ```
 
-This adds an AGENTS.md snippet and a project command `.opencode/commands/prime-af-mi.md` to your project.
+This installs the skill into `<project>/.codex|.claude|.cursor|.opencode/skills/af-master-intelligence`, appends the auto-prime snippet to `<project>/AGENTS.md`, creates `.opencode/commands/prime-af-mi.md`, and verifies the project install (`node scripts/verify-install.mjs --project <dir>`).
 
 ### Update to Latest
 

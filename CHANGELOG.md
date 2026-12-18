@@ -35,7 +35,7 @@ and compatibility contract have been established.
 - **Cross-platform installer** (`install.mjs`):
   - Symlinks to all four agent skill directories (Codex, OpenCode, Claude Code, Cursor)
   - Idempotent, symlink-first, copy fallback
-  - `--project` flag for project-level install (AGENTS.md snippet + project command)
+  - `--project [dir]` for project-local install into all four agent dirs, AGENTS.md snippet, and project command
   - `--update` flag for re-running an existing install
   - `--no-hooks` flag to skip the global skills registry update
 

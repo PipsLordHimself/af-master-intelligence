@@ -4,7 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,21 +92,33 @@ function readVersion(targetPath) {
   return 'unknown';
 }
 
-function createAgentsSnippet(targetPath) {
+function createAgentsSnippet(projectDir) {
   const snippet = `# AF Master Intelligence — Auto-Prime
 
 For any frontend, UI, animation or 3D work, read the af-master-intelligence skill's references/frontend-excellence.md first. Apply its standards on every task.
 `;
-  const agentsPath = path.join(process.cwd(), 'AGENTS.md');
+  const agentsPath = path.join(projectDir, 'AGENTS.md');
   let existing = '';
   if (fs.existsSync(agentsPath)) {
     existing = fs.readFileSync(agentsPath, 'utf-8');
     if (existing.includes('af-master-intelligence')) {
       return 'exists';
     }
+    if (existing.length > 0 && !existing.endsWith('\n')) {
+      existing += '\n';
+    }
   }
-  fs.appendFileSync(agentsPath, '\n' + snippet);
+  fs.writeFileSync(agentsPath, existing + '\n' + snippet);
   return 'created';
+}
+
+function projectTargets(projectDir) {
+  return [
+    { name: 'Codex', path: path.join(projectDir, '.codex', 'skills', 'af-master-intelligence') },
+    { name: 'Claude Code', path: path.join(projectDir, '.claude', 'skills', 'af-master-intelligence') },
+    { name: 'Cursor', path: path.join(projectDir, '.cursor', 'skills', 'af-master-intelligence') },
+    { name: 'OpenCode', path: path.join(projectDir, '.opencode', 'skills', 'af-master-intelligence') },
+  ];
 }
 
 function updateGlobalRegistry() {
@@ -124,41 +136,43 @@ function updateGlobalRegistry() {
 async function main() {
   const args = process.argv.slice(2);
   const isUpdate = args.includes('--update');
-  const isProject = args.includes('--project');
+  const projectIndex = args.indexOf('--project');
+  const isProject = projectIndex !== -1;
   const noHooks = args.includes('--no-hooks');
+  const nextArg = isProject ? args[projectIndex + 1] : undefined;
+  const projectDir = isProject
+    ? path.resolve(nextArg && !nextArg.startsWith('--') ? nextArg : process.cwd())
+    : null;
 
   console.log(`🚀 AF Master Intelligence v${VERSION} Installer${isUpdate ? ' (update)' : ''}`);
   console.log(`Repository: ${REPO_ROOT}\n`);
 
-  // If --project flag, also add AGENTS.md snippet and project command
+  // Project mode installs a project-local copy plus AGENTS.md and the
+  // OpenCode project command. It never touches global agent directories.
   if (isProject) {
-    console.log('📁 Project mode: adding AGENTS.md snippet and project command...\n');
-    const result = createAgentsSnippet(process.cwd());
+    fs.mkdirSync(projectDir, { recursive: true });
+    console.log(`📁 Project mode: ${projectDir}\n`);
+    const result = createAgentsSnippet(projectDir);
     console.log(`   AGENTS.md: ${result}`);
-    
-    // Create project command
-    const cmdDir = path.join(process.cwd(), '.opencode', 'commands');
-    if (!fs.existsSync(cmdDir)) {
-      fs.mkdirSync(cmdDir, { recursive: true });
-    }
+
+    const cmdDir = path.join(projectDir, '.opencode', 'commands');
+    fs.mkdirSync(cmdDir, { recursive: true });
     const cmdPath = path.join(cmdDir, 'prime-af-mi.md');
     const cmdContent = `# Prime AF Master Intelligence Context
 
-LOAD the af-master-intelligence skill from the project references.
+The af-master-intelligence skill is installed at .opencode/skills/af-master-intelligence in this project.
 For any frontend, UI, animation or 3D work, read references/frontend-excellence.md first.
 `;
     fs.writeFileSync(cmdPath, cmdContent);
-    console.log(`   Created .opencode/commands/prime-af-mi.md`);
+    console.log('   Created .opencode/commands/prime-af-mi.md');
   }
 
+  const targets = isProject ? projectTargets(projectDir) : TARGETS;
   let synced = 0;
   let errors = 0;
 
-  for (const target of TARGETS) {
-    if (isProject && target.isGlobal) continue; // Skip global targets in project mode
-    if (!isProject && !target.isGlobal) continue; // Skip project targets in global mode
-
-    console.log(`\n📦 Installing to ${target.name}...`);
+  for (const target of targets) {
+    console.log(`\n📦 Installing to ${target.name}${isProject ? ' (project)' : ''}...`);
 
     // Keep staging outside the watched skills/ directory so agents do not
     // discover a half-built skill. Same volume, so the final rename is atomic.
@@ -219,7 +233,10 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
   // Run verification
   console.log('\n🔍 Running verification...');
   try {
-    execSync('node scripts/verify-install.mjs', {
+    const verifyArgs = isProject
+      ? ['scripts/verify-install.mjs', '--project', projectDir]
+      : ['scripts/verify-install.mjs'];
+    execFileSync(process.execPath, verifyArgs, {
       stdio: 'inherit',
       cwd: REPO_ROOT,
       timeout: 60000
