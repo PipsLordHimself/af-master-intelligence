@@ -4,6 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,18 +110,16 @@ function main() {
   // Check global skills registry
   console.log('🔍 Checking global skills registry (npx skills list -g)...');
   try {
-    const { execSync } = require('child_process');
     const output = execSync('npx skills list -g 2>&1', { encoding: 'utf-8', timeout: 30000 });
     const hasAfMi = output.includes('AF Master Intelligence');
     if (hasAfMi) {
       console.log('✅ AF Master Intelligence found in global skills registry');
     } else {
-      console.log('⚠️  AF Master Intelligence NOT found in global skills registry');
+      console.log('⚠️  AF Master Intelligence NOT found in global skills registry (advisory)');
       console.log('   Run: npx skills add PipsLordHimself/af-master-intelligence --global --agent "*"');
-      allOk = false;
     }
   } catch (e) {
-    console.log('⚠️  Could not check global skills registry:', e.message);
+    console.log('⚠️  Could not check global skills registry (advisory):', e.message);
   }
 
   console.log('\n' + '='.repeat(50));

@@ -9,11 +9,6 @@ import { execSync } from 'child_process';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = __dirname;
-console.log('[DEBUG] import.meta.url:', import.meta.url);
-console.log('[DEBUG] __filename:', __filename);
-console.log('[DEBUG] __dirname:', __dirname);
-console.log('[DEBUG] REPO_ROOT:', REPO_ROOT);
-console.log('[DEBUG] process.cwd():', process.cwd());
 
 const VERSION = fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf-8').trim();
 
@@ -128,8 +123,9 @@ async function main() {
   const args = process.argv.slice(2);
   const isUpdate = args.includes('--update');
   const isProject = args.includes('--project');
+  const noHooks = args.includes('--no-hooks');
 
-  console.log(`🚀 AF Master Intelligence v${VERSION} Installer`);
+  console.log(`🚀 AF Master Intelligence v${VERSION} Installer${isUpdate ? ' (update)' : ''}`);
   console.log(`Repository: ${REPO_ROOT}\n`);
 
   // If --project flag, also add AGENTS.md snippet and project command
@@ -161,15 +157,15 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
     if (!isProject && !target.isGlobal) continue; // Skip project targets in global mode
 
     console.log(`\n📦 Installing to ${target.name}...`);
-    target.path = target.path.replace('af-master-intelligence', 'af-master-intelligence');
-    
+
     try {
+      let method = 'copy';
       for (const item of SOURCE_ITEMS) {
-        const src = path.join(REPO_ROOT, item);
+        const srcPath = path.join(REPO_ROOT, item);
         const dest = path.join(target.path, item);
-        const method = fs.lstatSync(path.join(REPO_ROOT, item)).isDirectory() 
+        method = fs.lstatSync(srcPath).isDirectory()
           ? symlinkOrCopy(item, dest)
-          : copyFile(path.join(REPO_ROOT, item), dest);
+          : copyFile(srcPath, dest);
       }
 
       const version = readVersion(target.path);
@@ -181,7 +177,7 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
     }
   }
 
-  if (!isProject) {
+  if (!isProject && !noHooks) {
     // Update global skills registry
     console.log('\n📋 Updating global skills registry...');
     if (updateGlobalRegistry()) {
@@ -194,14 +190,14 @@ For any frontend, UI, animation or 3D work, read references/frontend-excellence.
   // Run verification
   console.log('\n🔍 Running verification...');
   try {
-    const { execSync } = require('child_process');
-    execSync('node scripts/verify-install.mjs', { 
-      stdio: 'inherit', 
+    execSync('node scripts/verify-install.mjs', {
+      stdio: 'inherit',
       cwd: REPO_ROOT,
-      timeout: 60000 
+      timeout: 60000
     });
   } catch (e) {
     console.error('Verification failed:', e.message);
+    errors++;
   }
 
   console.log('\n' + '='.repeat(50));

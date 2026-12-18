@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-Synchronize AF Master Intelligence v2.0.0 skill package to local agent skill folders.
+Synchronize the AF Master Intelligence skill package to local agent skill folders.
 
-Copies the v2.0.0 skill source (SKILL.md, references/, skills/) from the repository
-root into each local agent skills directory so every local agent (Codex, OpenCode,
-Claude, Cursor) runs the same v2.0.0 skill package.
+Copies the skill source (SKILL.md, plugin.json, references/, skills/) from the
+repository root into each local agent skills directory so every local agent
+(Codex, OpenCode, Claude, Cursor) runs the same skill package.
 """
 import pathlib
 import shutil
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+VERSION_FILE = REPO_ROOT / "VERSION"
+VERSION = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "unknown"
 
-# Copy the full v2.0.0 skill package to match the existing v0.1.0 install layout
+# Copy the full skill package to match the install layout
 # at ~/.codex/skills/af-master-intelligence/ (SKILL.md + references/ + skills/).
 SKILL_SOURCE_ITEMS = [
     REPO_ROOT / "SKILL.md",
@@ -59,7 +61,7 @@ def main() -> int:
         print(f"ERROR: Skill source item(s) not found: {', '.join(missing)}")
         return 1
 
-    print("Synchronizing AF Master Intelligence v2.0.0 skill package...")
+    print(f"Synchronizing AF Master Intelligence v{VERSION} skill package...")
     synced = 0
     for target in TARGET_PATHS:
         target.mkdir(parents=True, exist_ok=True)

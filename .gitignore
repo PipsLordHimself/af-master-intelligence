@@ -1,0 +1,5 @@
+node_modules/
+screenshots/
+palette.json
+palette.css
+*.out
