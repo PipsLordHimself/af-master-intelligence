@@ -8,7 +8,12 @@ import { execSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const REPO_ROOT = path.resolve(__dirname, '..');
+const REPO_ROOT = __dirname;
+console.log('[DEBUG] import.meta.url:', import.meta.url);
+console.log('[DEBUG] __filename:', __filename);
+console.log('[DEBUG] __dirname:', __dirname);
+console.log('[DEBUG] REPO_ROOT:', REPO_ROOT);
+console.log('[DEBUG] process.cwd():', process.cwd());
 
 const VERSION = fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf-8').trim();
 
@@ -55,14 +60,14 @@ function symlinkOrCopy(src, dest) {
 
   try {
     // Try symlink first (preferred)
-    fs.symlinkSync(path.resolve(__dirname, '..', src), dest, 'dir');
+    fs.symlinkSync(path.resolve(REPO_ROOT, src), dest, 'dir');
     return 'symlink';
   } catch (e) {
     // Fallback to copy
     if (fs.existsSync(dest)) {
       fs.rmSync(dest, { recursive: true, force: true });
     }
-    fs.cpSync(path.join(__dirname, '..', src), dest, { recursive: true });
+    fs.cpSync(path.join(REPO_ROOT, src), dest, { recursive: true });
     return 'copy';
   }
 }
@@ -72,7 +77,7 @@ function copyFile(src, dest) {
   if (!fs.existsSync(destDir)) {
     fs.mkdirSync(destDir, { recursive: true });
   }
-  fs.copyFileSync(src, dest);
+  fs.copyFileSync(path.join(REPO_ROOT, src), dest);
   return 'copy';
 }
 
