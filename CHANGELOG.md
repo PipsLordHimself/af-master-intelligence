@@ -18,8 +18,7 @@ and compatibility contract have been established.
   - `af-web-design-guidelines` — Web platform, responsive, accessibility, performance
 
 - **Five new reference files** under `references/`:
-  - `frontend-excellence.md` — Mandatory entry point, finish gate, stack recipes
-  - `frontend-libraries.md` — 20-library catalogue with install commands and recipes
+  - `frontend-excellence.md` — Mandatory entry point, finish gate, stack recipes, and the 20-library catalogue (Appendix A)
   - `frontend-design-language.md` — Type pairing, spacing scale, palette method, transferable moves
   - `frontend-motion-and-perf.md` — Easing, duration, reduced motion, performance budgets
   - `frontend-device-compat.md` — Device gate checklist (Phase 5.1)
@@ -37,8 +36,8 @@ and compatibility contract have been established.
   - Symlinks to all four agent skill directories (Codex, OpenCode, Claude Code, Cursor)
   - Idempotent, symlink-first, copy fallback
   - `--project` flag for project-level install (AGENTS.md snippet + project command)
-  - `--update` flag for version bump
-  - `--no-hooks` safe mode
+  - `--update` flag for re-running an existing install
+  - `--no-hooks` flag to skip the global skills registry update
 
 - **Cross-agent auto-priming**:
   - `docs/AGENTS-snippet.md` — Ready-to-paste snippet for project AGENTS.md

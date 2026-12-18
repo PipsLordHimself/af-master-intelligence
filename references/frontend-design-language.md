@@ -146,10 +146,12 @@ hue_accent    = (hue_base + 2 * 137.5) % 360
 ```
 
 ### Light / Dark Generation
-Run `scripts/palette.mjs <brandHex> --harmony <analogous|complementary|triadic> --ratio <1.25|1.333|1.618>` to emit:
-- Full token set (CSS custom properties)
+Run `scripts/palette.mjs <brandHex> --harmony <analogous|complementary|triadic> --ratio <1.25|1.333|1.618> --output palette.css` to emit:
+- Full color token set (CSS custom properties)
 - Light + dark variants
-- Contrast table (WCAG AA pass/fail for every text/bg pair)
+- Type scale derived from the chosen ratio
+
+Then run `scripts/contrast.mjs palette.json` on the `--json` output for the WCAG AA pass/fail table.
 
 **Contrast Gate:** ≥ 4.5:1 body text, ≥ 3:1 large text/UI components. Verified by `scripts/contrast.mjs`.
 

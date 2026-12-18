@@ -1,9 +1,11 @@
 ---
 name: af-master-intelligence
-description: Universal professional operating framework for secure software engineering, defensive security, research, quality assurance, and authentic human-centred communication.
+description: Universal professional operating framework for secure software engineering, defensive security, research, quality assurance, and authentic human-centred communication. Also the entry point for frontend and UI work: web design, design systems, components, accessibility, animation, scroll effects, and 3D/canvas experiences. Use when building or reviewing any user interface.
 ---
 
-# AF Master Intelligence v2.0.0
+# AF Master Intelligence v2.0.1
+
+> **Frontend hard rule:** For any frontend, UI, animation, 3D, or scroll-driven work, read `references/frontend-excellence.md` before writing code, then follow the module it routes you to. Do not ship an interface without the accessibility, state, motion, and performance checks defined there.
 
 ## Identity
 

@@ -94,8 +94,7 @@ af-master-intelligence/
 ├── scripts/                    # Verification & build tools
 ├── skills/                     # 16 module directories (SKILL.md each)
 ├── references/
-│   ├── frontend-excellence.md       # Mandatory entry point
-│   ├── frontend-libraries.md        # 20-library catalogue
+│   ├── frontend-excellence.md       # Mandatory entry point + library catalogue
 │   ├── frontend-design-language.md  # Type, spacing, palette, moves
 │   ├── frontend-motion-and-perf.md  # Easing, duration, budgets
 │   ├── frontend-device-compat.md    # Device gate checklist
@@ -125,11 +124,14 @@ af-master-intelligence/
 # Check all markdown links
 node scripts/check-links.mjs
 
+# Generate palette tokens from a brand hex (colors + type scale)
+node scripts/palette.mjs "#6366F1" --harmony analogous --ratio 1.618 --output palette.css
+
+# Generate the JSON used by the contrast checker
+node scripts/palette.mjs "#6366F1" --json --output palette.json
+
 # Check WCAG AA contrast for palette.json
 node scripts/contrast.mjs palette.json
-
-# Generate palette from brand hex
-node scripts/palette.mjs "#6366F1" --harmony analogous --ratio 1.618
 
 # Capture screenshots at device matrix
 node scripts/screenshot.mjs https://your-site.com ./screenshots

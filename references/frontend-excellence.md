@@ -191,7 +191,7 @@ Before shipping, verify at these breakpoints:
 |--------|---------|-----------|
 | `node scripts/check-links.mjs` | All markdown links resolve | 0 = pass |
 | `node scripts/contrast.mjs palette.json` | WCAG AA for all text/bg pairs | 0 = pass |
-| `node scripts/palette.mjs <brandHex> --harmony <type> --ratio <1.25\|1.333>` | Emits CSS tokens + contrast table | 0 = pass |
+| `node scripts/palette.mjs <brandHex> --harmony <type> --ratio <1.25\|1.333>` | Emits CSS color and type-scale tokens | 0 = pass |
 | `node scripts/screenshot.mjs <url>` | Playwright captures at device matrix | 0 = pass |
 | `node scripts/verify-install.mjs` | Skill discoverable by agents | 0 = pass |
 
@@ -201,7 +201,7 @@ Before shipping, verify at these breakpoints:
 
 ## Library Freshness
 
-Every library entry in `frontend-libraries.md` carries a **"last checked" date**. Before using any library:
+Every library entry in Appendix A carries a **"last checked" date**. Before using any library:
 
 1. Confirm current version: `npm view <pkg> version license`
 2. Confirm against official docs
