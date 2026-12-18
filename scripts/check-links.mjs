@@ -33,13 +33,12 @@ function checkLinks(filePath) {
   const broken = [];
   
   let match;
-  while ((match = linkRegex.exec(filePath)) !== null) {
+  while ((match = linkRegex.exec(content)) !== null) {
     const [, text, url] = match;
     if (url.startsWith('http') || url.startsWith('#') || url.startsWith('mailto:')) {
       continue;
     }
     // Resolve relative to the file
-    const dir = path.dirname(filePath);
     const resolved = path.resolve(path.dirname(filePath), url);
     if (!fs.existsSync(resolved)) {
       broken.push({ text, url, resolved, file: filePath });

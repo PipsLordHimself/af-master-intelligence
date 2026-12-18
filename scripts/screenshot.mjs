@@ -9,11 +9,19 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function main() {
-  const url = process.argv[2];
-  const outDir = process.argv[3] || 'screenshots';
+  const args = process.argv.slice(2);
+  const channelIndex = args.indexOf('--channel');
+  const channel = channelIndex !== -1 ? args[channelIndex + 1] : undefined;
+  const positional = args.filter((arg, i) => {
+    if (arg === '--channel') return false;
+    if (channelIndex !== -1 && i === channelIndex + 1) return false;
+    return true;
+  });
+  const url = positional[0];
+  const outDir = positional[1] || 'screenshots';
 
   if (!url) {
-    console.error('Usage: node scripts/screenshot.mjs <url> [outDir]');
+    console.error('Usage: node scripts/screenshot.mjs <url> [outDir] [--channel msedge|chrome]');
     process.exit(1);
   }
 
@@ -37,7 +45,10 @@ async function main() {
     { name: 'reduced-motion', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' },
   ];
 
-  const browser = await playwright.chromium.launch({ headless: true });
+  const browser = await playwright.chromium.launch({
+    headless: true,
+    ...(channel ? { channel } : {}),
+  });
   const errors = [];
 
   if (!fs.existsSync(outDir)) {
@@ -54,7 +65,16 @@ async function main() {
     });
 
     const page = await context.newPage();
-    
+
+    page.on('console', msg => {
+      if (msg.type() === 'error') {
+        errors.push({ device: device.name, error: msg.text() });
+      }
+    });
+    page.on('pageerror', err => {
+      errors.push({ device: device.name, error: err.message });
+    });
+
     try {
       await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForLoadState('domcontentloaded');
@@ -73,22 +93,6 @@ async function main() {
         path: path.join(outDir, `${device.name}-dark.png`), 
         fullPage: true 
       });
-
-      // Check for console errors
-      const errors = [];
-      page.on('console', msg => {
-        if (msg.type() === 'error') {
-          errors.push(msg.text());
-        }
-      });
-      page.on('pageerror', err => {
-        errors.push(err.message);
-      });
-
-      if (errors.length > 0) {
-        console.warn(`⚠️  ${device.name}: ${errors.length} console error(s)`);
-        errors.forEach(e => console.warn(`   ${e}`));
-      }
 
       console.log(`✅ ${device.name} (${device.viewport.width}x${device.viewport.height})`);
     } catch (err) {
