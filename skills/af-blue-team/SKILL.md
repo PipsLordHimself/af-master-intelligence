@@ -1,6 +1,11 @@
 ---
 name: af-blue-team
-description: Defensive hardening, vulnerability remediation, security-control design, and regression prevention.
+description: Defensive hardening and remediation ? security controls, vulnerability fixes, secure configuration, and regression prevention. Not for incident containment or forensic recovery, which belong to af-recovery.
+version: 2.0.2
+module: af-blue-team
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Blue Team

@@ -1,7 +1,7 @@
 ---
 name: af-web-design-guidelines
-description: Web design guidelines that complement AF Master Intelligence — web-specific design standards, performance-conscious styling, responsive layouts, accessibility, and production-grade frontend guidance for the web platform.
-version: 2.0.0
+description: Web-platform engineering standards ? responsive layouts, accessibility (WCAG), performance-conscious styling, and browser conventions. Not for visual identity, product strategy, or non-web platforms.
+version: 2.0.2
 module: af-web-design-guidelines
 parent: af-master-intelligence
 classification: operational-module

@@ -1,7 +1,7 @@
 ---
 name: af-design-taste
-description: Design taste and anti-slop frontend guidance that complements AF Master Intelligence — plain copy, one section per screen, equal edges, real imagery, quiet micro-interactions, and a finish gate for professional company/product surfaces.
-version: 2.0.0
+description: Design taste and anti-slop finishing ? plain copy, one idea per section, equal spacing, real imagery, quiet micro-interactions, and the ship/finish gate. Not for information architecture, accessibility compliance, or motion implementation details.
+version: 2.0.2
 module: af-design-taste
 parent: af-master-intelligence
 classification: operational-module

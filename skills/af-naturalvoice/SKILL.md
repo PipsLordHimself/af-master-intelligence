@@ -1,6 +1,11 @@
 ---
 name: af-naturalvoice
-description: Authentic human-centred writing and editorial work grounded in clear thinking, natural expression, concrete detail, audience awareness, and factual integrity.
+description: Human-centred writing and editing from scratch or supplied drafts ? structure, clarity, audience calibration, argumentation, and editorial integrity. Not for detector-gaming, fake authorship, or mechanical AI-tell pattern rewriting (use af-humanizer).
+version: 2.0.2
+module: af-naturalvoice
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF NaturalVoice

@@ -1,27 +1,60 @@
 #!/usr/bin/env node
-/** screenshot.mjs -- Playwright screenshots at device matrix */
+/** screenshot.mjs -- Playwright screenshots at device matrix
+
+Usage:
+  node scripts/screenshot.mjs <url> [outDir] [--browser chromium|firefox|webkit] [--channel <channel>]
+
+Default browser: bundled Chromium. Pass --browser to select a bundled browser, or
+--channel to use a locally installed Chrome/Edge channel instead.
+
+Fails (exit 1) on any console error, page error, or failed network request.
+*/
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 async function main() {
   const args = process.argv.slice(2);
-  const channelIndex = args.indexOf('--channel');
-  const channel = channelIndex !== -1 ? args[channelIndex + 1] : undefined;
-  const positional = args.filter((arg, i) => {
-    if (arg === '--channel') return false;
-    if (channelIndex !== -1 && i === channelIndex + 1) return false;
-    return true;
-  });
+
+  let browserName = 'chromium';
+  let channel = undefined;
+  const positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--browser' && i + 1 < args.length) {
+      const value = args[++i];
+      if (!['chromium', 'firefox', 'webkit'].includes(value)) {
+        console.error(`❌ --browser must be chromium, firefox, or webkit (got: ${value})`);
+        process.exit(2);
+      }
+      browserName = value;
+    } else if (arg === '--channel' && i + 1 < args.length) {
+      channel = args[++i];
+    } else if (arg.startsWith('--') && arg !== '--help' && arg !== '-h') {
+      console.error(`❌ Unknown option: ${arg}`);
+      process.exit(2);
+    } else if (arg === '--help' || arg === '-h') {
+      console.log(`
+Usage: node scripts/screenshot.mjs <url> [outDir] [--browser chromium|firefox|webkit] [--channel <channel>]
+
+Default browser: bundled Chromium.
+
+Examples:
+  node scripts/screenshot.mjs https://your-site.com ./screenshots
+  node scripts/screenshot.mjs https://your-site.com ./screenshots --browser firefox
+  node scripts/screenshot.mjs https://your-site.com ./screenshots --channel msedge
+`);
+      process.exit(0);
+    } else {
+      positional.push(arg);
+    }
+  }
+
   const url = positional[0];
   const outDir = positional[1] || 'screenshots';
 
   if (!url) {
-    console.error('Usage: node scripts/screenshot.mjs <url> [outDir] [--channel msedge|chrome]');
+    console.error('Usage: node scripts/screenshot.mjs <url> [outDir] [--browser chromium|firefox|webkit] [--channel <channel>]');
     process.exit(1);
   }
 
@@ -37,18 +70,17 @@ async function main() {
   const devices = [
     { name: 'phone-small', viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true },
     { name: 'phone-modern', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-    { name: 'tablet', viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true },
+    { name: 'tablet', viewport: { width: 768, height: 1024 }, isMobile: false, hasTouch: false },
     { name: 'laptop', viewport: { width: 1280, height: 800 } },
     { name: 'desktop', viewport: { width: 1440, height: 900 } },
-    { name: 'desktop-wide', viewport: { width: 1920, height: 1080 } },
-    { name: 'phone-touch', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+    { name: 'touch', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     { name: 'reduced-motion', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' },
   ];
 
-  const browser = await playwright.chromium.launch({
-    headless: true,
-    ...(channel ? { channel } : {}),
-  });
+  const launchOptions = { headless: true };
+  if (channel) launchOptions.channel = channel;
+
+  const browser = await playwright[browserName].launch(launchOptions);
   const errors = [];
 
   if (!fs.existsSync(outDir)) {
@@ -64,34 +96,40 @@ async function main() {
       colorScheme: 'light',
     });
 
+    // Fail on failed network requests.
+    context.on('requestfailed', (request) => {
+      errors.push({
+        device: device.name,
+        error: `failed request: ${request.url()} (${request.failure?.errorText || 'unknown'})`,
+      });
+    });
+
     const page = await context.newPage();
 
-    page.on('console', msg => {
+    page.on('console', (msg) => {
       if (msg.type() === 'error') {
-        errors.push({ device: device.name, error: msg.text() });
+        errors.push({ device: device.name, error: `console error: ${msg.text()}` });
       }
     });
-    page.on('pageerror', err => {
-      errors.push({ device: device.name, error: err.message });
+    page.on('pageerror', (err) => {
+      errors.push({ device: device.name, error: `page error: ${err.message}` });
     });
 
     try {
       await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-      await page.waitForLoadState('domcontentloaded');
-      await page.waitForTimeout(500); // Let animations settle
 
       // Light mode
-      await page.screenshot({ 
-        path: path.join(outDir, `${device.name}-light.png`), 
-        fullPage: true 
+      await page.screenshot({
+        path: path.join(outDir, `${device.name}-light.png`),
+        fullPage: true,
       });
 
       // Dark mode
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.waitForTimeout(200);
-      await page.screenshot({ 
-        path: path.join(outDir, `${device.name}-dark.png`), 
-        fullPage: true 
+      await page.screenshot({
+        path: path.join(outDir, `${device.name}-dark.png`),
+        fullPage: true,
       });
 
       console.log(`✅ ${device.name} (${device.viewport.width}x${device.viewport.height})`);
@@ -107,7 +145,9 @@ async function main() {
 
   if (errors.length > 0) {
     console.error('\n❌ SCREENSHOT ERRORS:');
-    errors.forEach(e => console.error(`  ${e.device}: ${e.error}`));
+    for (const e of errors) {
+      console.error(`  ${e.device}: ${e.error}`);
+    }
     process.exit(1);
   } else {
     console.log(`\n✅ Screenshots saved to ${outDir}/`);
@@ -115,7 +155,7 @@ async function main() {
   }
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('Fatal error:', err);
   process.exit(1);
 });

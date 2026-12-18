@@ -1,6 +1,11 @@
 ---
 name: af-research
-description: Evidence-based research, technical investigation, source evaluation, fact verification, and structured synthesis.
+description: Evidence-based investigation ? source evaluation, fact verification, technical research, and structured synthesis with citations. Not for fabricating sources, speculative forecasts, or editorial rewriting of supplied prose.
+version: 2.0.2
+module: af-research
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Research

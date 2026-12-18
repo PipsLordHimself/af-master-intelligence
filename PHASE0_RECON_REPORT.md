@@ -139,7 +139,7 @@ From official opencode docs (https://github.com/opencode-ai/opencode):
 | Agent | Skill Directory |
 |-------|-----------------|
 | Codex | `~/.codex/skills/af-master-intelligence/` |
-| OpenCode | `~/.opencode/skills/af-master-intelligence/` |
+| OpenCode | `~/.config/opencode/skills/af-master-intelligence/` (documented global location) |
 | Claude Code | `~/.claude/skills/af-master-intelligence/` |
 | Cursor | `~/.cursor/skills/af-master-intelligence/` |
 
@@ -150,8 +150,8 @@ af-master-intelligence  →  ~/.claude/skills/af-master-intelligence
 ```
 
 ### Config Files
-- User: `~/.opencode.json` or `~/.config/opencode/.opencode.json`
-- Project: `./.opencode.json`
+- User: `~/.config/opencode/opencode.json(c)`
+- Project: `./opencode.json(c)` or `./.opencode/opencode.json(c)`
 - MCP servers: in config under `mcpServers`
 - LSP: in config under `lsp`
 
@@ -160,7 +160,7 @@ opencode does **not** have a native "skills" directory auto-discovery like Claud
 1. Loaded via custom commands in `.opencode/commands/`
 2. Or manually invoked via agent prompts
 
-The `sync_agents.py` approach copies to `~/.opencode/skills/af-master-intelligence/` but this is a **convention** used by the af-master-intelligence skill itself, not an opencode-native feature.
+The `sync_agents.py` approach installs to `~/.config/opencode/skills/af-master-intelligence/` (documented OpenCode global location) plus compat locations; installing to `~/.opencode/skills/` is a **convention** used by earlier versions of this skill, not an opencode-native feature, and is **observed, not documented**.
 
 ---
 
@@ -202,7 +202,7 @@ The `sync_agents.py` approach copies to `~/.opencode/skills/af-master-intelligen
 
 ## 6. opencode Skill Loading Notes
 
-Based on official docs, opencode does **not** auto-load skills from `~/.opencode/skills/`. The current `sync_agents.py` approach creates a directory convention but opencode itself doesn't auto-discover skills from there.
+Based on official docs (https://opencode.ai/docs/skills/, checked 2026-12-18), opencode does **not** auto-load skills from `~/.opencode/skills/`. The documented global OpenCode skills location is `~/.config/opencode/skills/`. Using `~/.opencode/skills/` is a directory convention, **observed, not documented**. opencode itself does not auto-discover skills from there.
 
 To make af-master-intelligence "load automatically by any agent, on any device, without the user naming it" (Master Prompt §4), we need:
 

@@ -1,6 +1,11 @@
 ---
 name: af-recovery
-description: Defensive incident containment, evidence preservation, authorized credential and session revocation, eradication, rollback, and restoration.
+description: Incident containment and restoration ? evidence preservation, authorized credential or session revocation, eradication, rollback, and verified recovery. Not for offensive response, retaliation, or unapproved destructive actions.
+version: 2.0.2
+module: af-recovery
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Recovery

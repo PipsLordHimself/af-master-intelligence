@@ -1,6 +1,11 @@
 ---
 name: af-assurance
-description: Independent quality assurance, test evidence evaluation, benchmark review, regression assessment, and release-readiness decisions.
+description: Independent verification and release-readiness assessment ? test evidence evaluation, benchmark review, regression checks, and residual-risk decisions. Not for implementing the change under review or certifying evidence it has not inspected.
+version: 2.0.2
+module: af-assurance
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Assurance

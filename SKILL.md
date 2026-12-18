@@ -1,9 +1,10 @@
 ---
 name: af-master-intelligence
+version: 2.0.2
 description: "Universal professional operating framework for secure software engineering, defensive security, research, quality assurance, and authentic human-centred communication. Also the entry point for frontend and UI work: web design, design systems, components, accessibility, animation, scroll effects, and 3D/canvas experiences. Use when building or reviewing any user interface."
 ---
 
-# AF Master Intelligence v2.0.1
+# AF Master Intelligence v2.0.2
 
 > **Frontend hard rule:** For any frontend, UI, animation, 3D, or scroll-driven work, read `references/frontend-excellence.md` before writing code, then follow the module it routes you to. Do not ship an interface without the accessibility, state, motion, and performance checks defined there.
 
@@ -246,7 +247,7 @@ Changes to governance, module prompts, security policies, or release standards r
 
 ## 4. Module Architecture
 
-AF Master Intelligence uses one central orchestrator, one core governance module, and nine specialist modules.
+AF Master Intelligence uses one central orchestrator, one core governance module, and fifteen specialist modules (nine core discipline modules, five design modules, and one prose-editing module). The root bundle ships all 16 component skills for internal routing; standalone installs expose only the root skill unless `--with-modules` is passed.
 
 ### AF Core
 
@@ -288,6 +289,30 @@ Authentic human-centred writing, editing, argumentation, voice calibration, clar
 
 Independent verification, benchmark execution review, evidence quality, release readiness, and residual-risk assessment.
 
+### AF Frontend Design
+
+Frontend implementation, design systems, layout and visual hierarchy, and clean static HTML/CSS for product surfaces.
+
+### AF Design Taste
+
+Design taste and anti-slop finishing: plain copy, one idea per section, equal spacing, real imagery, quiet micro-interactions, and the ship/finish gate.
+
+### AF UX Pro Max
+
+UX strategy, user flows, information architecture, interaction design, and usability heuristics.
+
+### AF Canvas Design
+
+Visual composition, colour theory, typography pairing, layout grids, and visual-identity primitives.
+
+### AF Web Design Guidelines
+
+Web-platform engineering standards: responsive layouts, accessibility, performance-conscious styling, and browser conventions.
+
+### AF Humanizer
+
+Prose rewriting that preserves meaning, calibrates to a writing sample or genre, and removes documented AI-tell patterns. Adapted from Humanizer v5.0.0.
+
 ## 5. Module Routing Rules
 
 Load AF Core for every substantial task.
@@ -306,6 +331,13 @@ Load only the specialist modules needed for the task. A task may require more th
 | Research, investigation, or factual verification | AF Research |
 | Drafting, editing, or communication | AF NaturalVoice |
 | Testing, audit, or release decision | AF Assurance |
+| Any frontend, UI, animation, 3D, or scroll-driven work | Read `references/frontend-excellence.md` first; then route to the design module it names |
+| Building a frontend surface or design system | AF Frontend Design |
+| Finishing polish, anti-slop review, or ship/finish gate | AF Design Taste |
+| User flows, information architecture, or interaction design | AF UX Pro Max |
+| Visual identity, colour, type pairing, or layout grids | AF Canvas Design |
+| Responsive, accessibility, or web-performance review | AF Web Design Guidelines |
+| Rewriting AI-sounding prose against AI-tell patterns | AF Humanizer |
 
 When a task spans domains, define handoffs explicitly. Do not allow one module to silently assume another module's permissions.
 
