@@ -110,22 +110,20 @@ test('interrupted install leaves previous install intact or cleanly restored', (
   assert.strictEqual(readTargetVersion(home), VERSION);
   const target = targetPath(home);
   const backup = path.join(path.dirname(target), '.afmi-backup-' + SLUG);
-  const paused = path.join(home, '.afmi-test-paused');
 
   // Simulate an interrupted install right after the backup was made: move the
-  // live target aside into the backup name and leave the recovery marker.
+  // live target aside into the backup name.
   fs.renameSync(target, backup);
-  fs.writeFileSync(paused, JSON.stringify({ pid: 0, root: home }));
 
   // Re-running the installer must recover the previous install (or install
-  // fresh) and complete successfully, leaving no stray backup/marker behind.
+  // fresh) and complete successfully, leaving no stray backup behind.
   const out = runInstall(home, []);
   assert.ok(out.includes(`v${VERSION}`));
   assert.strictEqual(readTargetVersion(home), VERSION);
   const verify = runVerify(home, ['--skip-registry']);
   assert.ok(verify.includes('ALL CHECKS PASSED'));
-  assert.ok(!fs.existsSync(paused));
   assert.ok(fs.existsSync(target));
+  assert.ok(!fs.existsSync(backup));
 });
 
 test('verify-install exits 1 on a broken install (negative)', () => {
@@ -133,5 +131,11 @@ test('verify-install exits 1 on a broken install (negative)', () => {
   runInstall(home, []);
   // Break the installed copy by removing plugin.json.
   fs.rmSync(path.join(targetPath(home), 'plugin.json'), { force: true });
-  assert.throws(() => runVerify(home, ['--skip-registry']), /exit code 1/);
+  let threw = false;
+  try {
+    runVerify(home, ['--skip-registry']);
+  } catch (err) {
+    threw = err.status === 1;
+  }
+  assert.ok(threw, 'verify-install should exit 1 on a broken install');
 });
