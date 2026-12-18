@@ -9,6 +9,7 @@ import { execSync } from 'child_process';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
+const EXPECTED_VERSION = fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf-8').trim();
 
 const args = process.argv.slice(2);
 const projectIndex = args.indexOf('--project');
@@ -35,6 +36,7 @@ const TARGETS = isProject
 const REQUIRED_FILES = [
   'SKILL.md',
   'plugin.json',
+  'VERSION',
   'references/integrations/ecc/skills/tdd-workflow/SKILL.md',
   'references/integrations/ecc/skills/security-review/SKILL.md',
   'references/integrations/humanizer/SKILL.md',
@@ -54,7 +56,45 @@ const REQUIRED_FILES = [
   'skills/af-canvas-design/SKILL.md',
   'skills/af-web-design-guidelines/SKILL.md',
   'skills/af-humanizer/SKILL.md',
+  'scripts/check-links.mjs',
+  'scripts/contrast.mjs',
+  'scripts/palette.mjs',
+  'scripts/screenshot.mjs',
+  'scripts/verify-install.mjs',
 ];
+
+const REQUIRED_DIRS = [
+  'docs',
+  'benchmarks/obv-sg-001',
+  'policies',
+  'templates',
+  'reports',
+  'changelog',
+];
+
+function checkSkillFrontmatter(filePath) {
+  if (!fs.existsSync(filePath)) return 'SKILL.md missing';
+  const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
+  if ((lines[0] || '').trim() !== '---') return 'missing opening ---';
+  const end = lines.findIndex((line, index) => index > 0 && line.trim() === '---');
+  if (end === -1) return 'missing closing ---';
+
+  const frontmatter = lines.slice(1, end);
+  const nameLine = frontmatter.find((line) => /^name\s*:/.test(line));
+  if (!nameLine || nameLine.replace(/^name\s*:\s*/, '').trim() !== 'af-master-intelligence') {
+    return "name must be 'af-master-intelligence'";
+  }
+  const descLine = frontmatter.find((line) => /^description\s*:/.test(line));
+  if (!descLine) return 'description missing';
+  const value = descLine.replace(/^description\s*:\s*/, '').trim();
+  if (!value) return 'description empty';
+  if (value[0] === '"' || value[0] === "'") {
+    if (value.length < 2 || !value.endsWith(value[0])) return 'description quote not closed';
+  } else if (!/^[>|]/.test(value) && value.includes(': ')) {
+    return "description contains unquoted ': '";
+  }
+  return null;
+}
 
 function checkTarget(target) {
   const results = {
@@ -63,6 +103,8 @@ function checkTarget(target) {
     exists: fs.existsSync(target.path),
     version: null,
     missingFiles: [],
+    missingDirs: [],
+    frontmatterIssue: null,
   };
 
   if (!results.exists) {
@@ -78,6 +120,8 @@ function checkTarget(target) {
     } catch {
       results.version = 'parse-error';
     }
+  } else {
+    results.version = 'unknown';
   }
 
   // Check required files
@@ -88,6 +132,14 @@ function checkTarget(target) {
     }
   }
 
+  for (const dir of REQUIRED_DIRS) {
+    const fullPath = path.join(target.path, dir);
+    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isDirectory()) {
+      results.missingDirs.push(dir);
+    }
+  }
+
+  results.frontmatterIssue = checkSkillFrontmatter(path.join(target.path, 'SKILL.md'));
   return results;
 }
 
@@ -105,7 +157,12 @@ function main() {
     }
 
     console.log(`✅ ${r.name}: INSTALLED at ${r.path}`);
-    console.log(`   Version: ${r.version || 'unknown'}`);
+    if (r.version === EXPECTED_VERSION) {
+      console.log(`   ✅ Version: ${r.version}`);
+    } else {
+      console.log(`   ❌ Version mismatch: expected ${EXPECTED_VERSION}, found ${r.version || 'unknown'}`);
+      allOk = false;
+    }
 
     if (r.missingFiles.length > 0) {
       console.log(`   ⚠️  Missing files (${r.missingFiles.length}):`);
@@ -118,6 +175,18 @@ function main() {
       allOk = false;
     } else {
       console.log(`   ✅ All required files present`);
+    }
+
+    if (r.missingDirs.length > 0) {
+      console.log(`   ❌ Missing directories: ${r.missingDirs.join(', ')}`);
+      allOk = false;
+    }
+
+    if (r.frontmatterIssue) {
+      console.log(`   ❌ SKILL.md frontmatter: ${r.frontmatterIssue}`);
+      allOk = false;
+    } else {
+      console.log(`   ✅ SKILL.md frontmatter is valid`);
     }
     console.log();
   }
@@ -137,8 +206,14 @@ function main() {
     // Check global skills registry (advisory: file installs are the hard gate)
     console.log('🔍 Checking global skills registry (npx skills list -g)...');
     try {
-      const output = execSync('npx skills list -g 2>&1', { encoding: 'utf-8', timeout: 30000 });
-      const hasAfMi = output.includes('AF Master Intelligence');
+      const output = execSync('npx --yes skills list -g', {
+        encoding: 'utf-8',
+        timeout: 60000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      const hasAfMi = output
+        .split(/\r?\n/)
+        .some((line) => /^af-master-intelligence\s{2,}\S/.test(line));
       if (hasAfMi) {
         console.log('✅ AF Master Intelligence found in global skills registry');
       } else {

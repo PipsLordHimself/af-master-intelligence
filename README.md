@@ -136,14 +136,18 @@ node scripts/palette.mjs "#6366F1" --json --output palette.json
 # Check WCAG AA contrast for palette.json
 node scripts/contrast.mjs palette.json
 
-# Capture screenshots at device matrix
+# One-time: install the Playwright package (and its browser) declared in package.json
+npm install
+
+# Capture screenshots at device matrix (or use a system browser with --channel)
 node scripts/screenshot.mjs https://your-site.com ./screenshots
+node scripts/screenshot.mjs https://your-site.com ./screenshots --channel msedge
 
 # Verify installation across all agents
 node scripts/verify-install.mjs
 ```
 
-All scripts are cross-platform Node.js (no shell dependencies).
+All scripts are cross-platform Node.js (no shell dependencies). `screenshot.mjs` requires `playwright` and either its downloaded Chromium or a local Chrome/Edge channel.
 
 ---
 
@@ -157,7 +161,7 @@ All scripts are cross-platform Node.js (no shell dependencies).
 | Cursor | `~/.cursor/skills/af-master-intelligence/` |
 | Global (npx skills) | `~/.agents/skills/af-master-intelligence/` |
 
-The installer uses symlinks where possible, falls back to copy, and is idempotent.
+The installer builds each target in a staging directory and swaps it into place atomically, uses symlinks where possible, falls back to copy, and is idempotent. OpenCode is written last because it watches its skills directory. The installed bundle includes the full runtime (`SKILL.md`, `plugin.json`, `VERSION`, references, modules, verification scripts, benchmarks, policies, templates, reports, docs, and package metadata) so the scripts and paths referenced by the skill resolve inside the installed copy.
 
 ---
 

@@ -40,8 +40,20 @@ const TARGETS = [
 const SOURCE_ITEMS = [
   'SKILL.md',
   'plugin.json',
+  'VERSION',
+  'README.md',
+  'CHANGELOG.md',
+  'package.json',
+  'install.mjs',
+  'docs',
   'references',
   'skills',
+  'scripts',
+  'benchmarks',
+  'policies',
+  'templates',
+  'reports',
+  'changelog',
 ];
 
 function symlinkOrCopy(src, dest) {
@@ -123,9 +135,9 @@ function projectTargets(projectDir) {
 
 function updateGlobalRegistry() {
   try {
-    execSync('npx skills add PipsLordHimself/af-master-intelligence --global --agent "*" -y', {
+    execSync('npx --yes skills add PipsLordHimself/af-master-intelligence --global --agent "*" -y', {
       stdio: 'pipe',
-      timeout: 120000,
+      timeout: 180000,
     });
     return true;
   } catch (e) {

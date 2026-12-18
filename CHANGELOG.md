@@ -33,8 +33,8 @@ and compatibility contract have been established.
   - `verify-install.mjs` — Confirms skill installed and discoverable across agents
 
 - **Cross-platform installer** (`install.mjs`):
-  - Symlinks to all four agent skill directories (Codex, OpenCode, Claude Code, Cursor)
-  - Idempotent, symlink-first, copy fallback
+  - Installs the full runtime bundle (scripts, references, modules, benchmarks, policies, templates, reports, docs, VERSION, and package metadata) so referenced scripts and plugin paths resolve in the installed copy
+  - Stages each target outside watched skills directories and swaps atomically; symlinks where supported, copy fallback; OpenCode written last
   - `--project [dir]` for project-local install into all four agent dirs, AGENTS.md snippet, and project command
   - `--update` flag for re-running an existing install
   - `--no-hooks` flag to skip the global skills registry update
@@ -63,10 +63,13 @@ and compatibility contract have been established.
 - Added hard rule at top of body: "For any frontend, UI, animation or 3D work, read references/frontend-excellence.md before writing code."
 - `plugin.json` routing updated with 6 new modules (15 total)
 
-### Fixed — Discovery and Reference Layout
+### Fixed — Discovery, Verification, and Reference Layout
 
 - Quoted the root `SKILL.md` frontmatter `description` so registry parsers accept the embedded `work: web design` colon; added YAML frontmatter validation to `assemble_and_validate.py`
 - `assemble_and_validate.py` now reads its version from `VERSION` instead of a hardcoded `2.0.0`
+- `verify-install.mjs` now checks expected version, bundled scripts and directories, SKILL.md frontmatter validity, and the `af-master-intelligence` slug in the global registry output
+- `install.mjs` now bundles the complete runtime so `scripts/check-links.mjs`, `scripts/palette.mjs`, `scripts/contrast.mjs`, and `assemble_and_validate.py` work from the installed copy
+- Tracked `changelog/.gitkeep` so fresh clones pass the validator's required-directory check
 - Added `.md` extension to all reference files that lacked one
 - Verified all links in SKILL.md resolve (2 broken asset links in humanizer README noted, assets not copied from upstream)
 - Removed empty `references/original/references/` directory
