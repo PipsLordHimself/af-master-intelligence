@@ -1,6 +1,6 @@
 {
   "name": "af-master-intelligence",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Universal professional operating framework for secure software engineering, defensive security, research, quality assurance, and authentic human-centred communication",
   "author": "AF Labs",
   "license": "Proprietary",
@@ -11,6 +11,7 @@
     "palette": "node scripts/palette.mjs",
     "screenshot": "node scripts/screenshot.mjs",
     "verify-install": "node scripts/verify-install.mjs",
+    "test": "node tests/install.test.mjs && node tests/palette.test.mjs",
     "integrate-skills": "python scripts/integrate_external_skills.py",
     "assemble": "python scripts/assemble_and_validate.py",
     "scorecard": "python scripts/calculate_scorecard.py",

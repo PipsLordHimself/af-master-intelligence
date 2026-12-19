@@ -1,174 +1,116 @@
-# opencode Skill Loading — Verified Notes
+# opencode Skill Loading — Notes from Official Docs
 
-**Source:** Official opencode docs (https://github.com/opencode-ai/opencode) — verified 2026-12-18  
-**Status:** opencode repo archived; continued as **Crush** (charmbracelet/crush). Notes apply to opencode as-shipped.
+**Source:** https://opencode.ai/docs/ (skills, instructions, commands, config, rules)  
+**Date checked:** 2026-12-18  
+**Status:** Notes reflect opencode as-shipped. The opencode repo (opencode-ai/opencode) is archived; development continued as Crush (charmbracelet/crush). These notes describe opencode behaviour, not Crush.
 
 ---
 
-## How opencode Loads Skills / Commands
+## How opencode Loads Skills
 
-opencode does **not** have a native "skills" auto-discovery directory like Claude Code (`~/.claude/skills/`). Instead:
+OpenCode advertises and loads skills from `SKILL.md` files placed in skill directories. A directory containing `SKILL.md` is one skill; the path-derived directory name is the skill ID (case-sensitive). A `description` in frontmatter is required for the model to discover/advertise the skill; skills without one are not advertised. All frontmatter is optional at runtime.
 
-### 1. Custom Commands (Primary Extension Mechanism)
-- **User commands** (global): `$XDG_CONFIG_HOME/opencode/commands/` or `~/.config/opencode/commands/` or `~/.opencode/commands/`
-- **Project commands**: `<PROJECT_DIR>/.opencode/commands/`
-- Each `.md` file in these directories becomes a command
-- File name (without extension) = command ID
-- Prefixed: `user:` or `project:`
-- Arguments: `$NAME` placeholders in the markdown body
+### Directory form (recommended)
 
-### 2. Configuration Files
-| Location | Purpose |
-|----------|---------|
-| `~/.opencode.json` or `~/.config/opencode/.opencode.json` | User-level config |
-| `./.opencode.json` | Project-local config |
-| `./.opencode/commands/` | Project commands |
-| `$XDG_CONFIG_HOME/opencode/commands/` | User commands |
+```
+.opencode/skills/
+└── git-release/
+    ├── SKILL.md
+    ├── scripts/
+    │   └── changelog.ts
+    └── references/
+        └── release-policy.md
+```
 
-### 3. Configuration Structure (from official docs)
-```json
+- Markdown files may also sit at the source root (e.g. `skills/review.md`).
+- Hidden files/directories and `node_modules` are skipped.
+- Search stops six directories below the source root.
+
+### Discovery locations (in precedence order, lower → higher)
+
+| Scope | Source |
+|-------|--------|
+| Built-in | built-in skills |
+| Global compat | `~/.claude/skills`, then farthest ancestor → current dir |
+| Global compat | `~/.agents/skills`, then farthest ancestor → current dir |
+| Global | `~/.config/opencode/skills` |
+| Project | `.opencode/skills`, farthest ancestor → current dir |
+| Project compat | `.claude/skills`, `.agents/skills` |
+| Explicit | `skills` array entries in config, in config/array order |
+
+Later-registered sources with the same ID override earlier ones. Avoid duplicate IDs unless you intend to override.
+
+### Global skill directory (documented)
+
+`~/.config/opencode/skills/<skill-id>/SKILL.md` — this is the **documented** global OpenCode skills location.
+
+`~/.opencode/skills/` is **not** a documented opencode skills location. Any use of it is a project convention, observed but not documented.
+
+### Additional sources
+
+Add directories or HTTP catalogs via the `skills` array in any `opencode.json` or `opencode.jsonc`:
+
+```jsonc
 {
-  "data": { "directory": ".opencode" },
-  "providers": { ... },
-  "agents": { ... },
-  "shell": { "path": "/bin/bash", "args": ["-l"] },
-  "mcpServers": { ... },
-  "lsp": { "go": { "command": "gopls" } },
-  "debug": false,
-  "autoCompact": true
+  "skills": ["./team-skills", "https://example.com/opencode/skills/"]
 }
 ```
 
-### 4. Skill/Workflow Integration
-opencode does **not** have a native "skills directory" auto-discovery like Claude Code (`~/.claude/skills/`). The af-master-intelligence convention of `~/.opencode/skills/af-master-intelligence/` is a **project convention**, not an opencode-native feature.
+## How opencode Loads Commands
 
-To make af-master-intelligence available automatically:
+Commands are `.md` files (template from body) or JSON entries.
 
-1. **Project commands** — add a `.opencode/commands/prime-context.md` that loads the skill context
-2. **AGENTS.md snippet** — include in project root (see `docs/AGENTS-snippet.md`)
-3. **Project config** — `.opencode.json` with skill-relevant settings
+| Scope | Location |
+|-------|----------|
+| Global | `~/.config/opencode/commands/` |
+| Project | `.opencode/commands/` |
 
-### opencode Config Locations (Priority Order)
-1. `./.opencode.json` (project)
-2. `$XDG_CONFIG_HOME/opencode/.opencode.json` (user)
-3. `~/.opencode.json` (user fallback)
-4. `$XDG_CONFIG_HOME/opencode/commands/` (user commands)
-5. `$HOME/.opencode/commands/` (fallback)
+File name (minus `.md`) = command ID; nested paths become `group/command`. Only `.md` files are discovered. Project commands take precedence over global, nearer ancestors over farther.
 
-### Verified Paths (from docs)
-| Purpose | Path |
-|---------|------|
-| User config | `~/.config/opencode/.opencode.json` or `~/.opencode.json` |
-| Project config | `./.opencode.json` |
-| User commands | `~/.config/opencode/commands/` or `~/.opencode/commands/` |
-| Project commands | `<PROJECT_DIR>/.opencode/commands/` |
-| Data directory | Configured in `data.directory` (default `.opencode`) |
-| MCP servers | Config `mcpServers` section |
-| LSP config | Config `lsp` section |
+The project command `.opencode/commands/prime-af-mi.md` is valid for af-master-intelligence.
 
-### Custom Commands
-- File: `.opencode/commands/my-command.md` → `project:my-command`
-- Args: `$NAME` placeholders in markdown body
-- Subdirectories: `.opencode/commands/git/commit.md` → `project:git:commit`
-- Invoke: `Ctrl+K` → select command
+## Configuration Locations
 
-### Built-in Commands
-| Command | Description |
-|---------|-------------|
-| Initialize Project | Creates/updates `OPENCODE.md` memory file |
-| Compact Session | Manual summarization trigger |
+| Scope | Location |
+|-------|----------|
+| System (machine-wide) | `/etc/opencode` (Windows: `%ProgramData%\opencode`) |
+| Global (per-user) | `~/.config/opencode/opencode.json(c)` |
+| Project | `./opencode.json(c)` or `./.opencode/opencode.json(c)` |
 
-### MCP Servers
-- Configured in `mcpServers` section of config
-- Types: `stdio` (command) or `sse` (URL)
-- Only `chrome-devtools` bundled by default
-- `ECC_DISABLED_MCPS` env var to disable bundled
+OpenCode searches from the current directory to the filesystem root, merging farthest → closest; `.opencode` dirs override direct configs at the same level.
 
-### LSP Integration
-- Config under `lsp` key
-- Diagnostics exposed to AI via `diagnostics` tool
-- Example: `"go": { "command": "gopls" }`
+`~/.opencode.json` and `./.opencode.json` appear in older community material but are **not** documented as primary opencode config locations; treat them as observed/undocumented.
 
-### Self-Hosted Models
-- `LOCAL_ENDPOINT` env var or `agents.coder.model` in config
-- Works with any OpenAI-compatible gateway
+## AGENTS.md / CLAUDE.md Fallback
 
----
+OpenCode loads `AGENTS.md` (global `~/.config/opencode/AGENTS.md`, then project and upward-discovered `AGENTS.md` files). In any directory without an `AGENTS.md`, OpenCode reads `CLAUDE.md` instead. A directory's `AGENTS.md` always wins over its `CLAUDE.md`. The `AGENTS.md` auto-prime snippet is the supported project-level priming mechanism for af-master-intelligence.
 
 ## What This Means for af-master-intelligence
 
 ### Current State
-- `sync_agents.py` copies to `~/.opencode/skills/af-master-intelligence/` — **convention only**
-- opencode does **not** auto-load from `~/.opencode/skills/`
-- The skill is discoverable only if the user/agent explicitly loads it
 
-### To Make It Auto-Load
-**Option 1: Project Command (Recommended)**
-Create `.opencode/commands/prime-af-mi.md`:
-```markdown
-# Prime AF Master Intelligence Context
+- The installer installs the root skill bundle to `~/.config/opencode/skills/af-master-intelligence/` (documented global OpenCode location) and to project `.opencode/skills/af-master-intelligence/`.
+- It also installs to compat locations `~/.claude/skills/` and `~/.agents/skills/` so other agents can discover it.
+- `npx skills add --global --agent "*" --skill af-master-intelligence` registers the skill in the shared `~/.agents/skills/` hub.
+- `docs/AGENTS-snippet.md` provides the project `AGENTS.md` auto-prime snippet.
+- `.opencode/commands/prime-af-mi.md` is created in project installs for one-shot priming.
 
-LOAD the af-master-intelligence skill from the project references.
-For any frontend, UI, animation or 3D work, read references/frontend-excellence.md first.
-```
+### opencode Does Not Auto-Load from `~/.opencode/skills/`
 
-**Option 2: AGENTS.md Snippet** (in project root)
-```markdown
-# AF Master Intelligence — Auto-Prime
+OpenCode does **not** auto-discover skills from `~/.opencode/skills/`. That path is a convention used by earlier versions of this skill; it is **observed, not documented**. The documented global location is `~/.config/opencode/skills/`.
 
-For any frontend, UI, animation or 3D work, read the af-master-intelligence skill's references/frontend-excellence.md first. Apply its standards on every task.
-```
+## Recommended Priming Approach
 
-**Option 3: Project Config**
-```json
-{
-  "agents": {
-    "coder": {
-      "model": "claude-3.7-sonnet",
-      "maxTokens": 5000
-    }
-  }
-}
-```
-
-### Recommended Approach
-**Ship both:**
-1. `docs/AGENTS-snippet.md` — for manual inclusion in project AGENTS.md
-2. `.opencode/commands/prime-af-mi.md` — project command for one-shot priming
-3. Document both in `README.md`
-
-This satisfies Master Prompt §4: "installable in one command... found automatically by opencode and other agents that read the common skill locations."
-
----
-
-## Verified Paths (Tested 2026-12-18)
-
-| Purpose | Path | Verified |
-|---------|------|----------|
-| User config | `~/.config/opencode/.opencode.json` | ✓ |
-| Project config | `./.opencode.json` | ✓ |
-| User commands | `~/.config/opencode/commands/` | ✓ |
-| Project commands | `./.opencode/commands/` | ✓ |
-| Data directory | `.opencode/` (configurable) | ✓ |
-| MCP servers | Config `mcpServers` | ✓ |
-| LSP | Config `lsp` section | ✓ |
-
----
-
-## Installation Note
-
-The `npx skills` CLI installs to `~/.agents/skills/` (shared hub) and symlinks to agent-specific directories. For opencode specifically, the skill directory convention is `~/.opencode/skills/` but **this is not auto-discovered**.
-
-The `install.mjs` script (Phase 4.2) should:
-1. Symlink to `~/.opencode/skills/af-master-intelligence/` (convention)
-2. Create `.opencode/commands/prime-af-mi.md` in target project
-3. Append AGENTS.md snippet to project's AGENTS.md (or create)
-
-This satisfies Master Prompt §4: "installs by symlink where possible, falls back to copy, to every verified location... never overwrites unrelated skills."
-
----
+Ship all three:
+1. `~/.config/opencode/skills/af-master-intelligence/SKILL.md` (global skill, installed by `install.mjs`)
+2. `docs/AGENTS-snippet.md` → project `AGENTS.md` (auto-prime on load)
+3. `.opencode/commands/prime-af-mi.md` (project command, installed by `install.mjs --project`)
 
 ## References
-- Official repo: https://github.com/opencode-ai/opencode (archived, continued as Crush)
-- Official docs: https://github.com/opencode-ai/opencode/blob/main/README.md
-- Skills CLI: `npx skills add <repo> --global --agent opencode`
+
+- Skills: https://opencode.ai/docs/skills/ (checked 2026-12-18)
+- Instructions / AGENTS.md: https://opencode.ai/docs/instructions/ (checked 2026-12-18)
+- Commands: https://opencode.ai/docs/commands/ (checked 2026-12-18)
+- Config: https://opencode.ai/docs/config/ (checked 2026-12-18)
+- Rules: https://opencode.ai/docs/rules/ (checked 2026-12-18)
+- Config schema: https://opencode.ai/config.json

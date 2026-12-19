@@ -5,3 +5,11 @@ palette.css
 *.out
 __pycache__/
 *.pyc
+coverage/
+.nyc_output/
+npm-debug.log*
+*.log
+.afmi-staging-*
+.afmi-backup-*
+.afmi-test-paused
+install-test*.txt

@@ -1,6 +1,11 @@
 ---
 name: af-human-engineering
-description: Senior-level software engineering discipline covering repository discovery, design, minimal changes, debugging, testing, code review, and honest delivery.
+description: Disciplined software delivery ? repository discovery, minimal changes, debugging, testing, code review, and honest completion reporting. Not for security-only audits, prose editing, or product design direction.
+version: 2.0.2
+module: af-human-engineering
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Human Engineering

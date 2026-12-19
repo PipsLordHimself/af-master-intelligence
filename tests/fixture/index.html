@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AF Master Intelligence — Screenshot Fixture</title>
+<style>
+  :root {
+    --color-base: #fcfdfd;
+    --color-surface: #f6f8f8;
+    --color-surface-elevated: #f0f4f3;
+    --color-surface-subtle: #e2e9e8;
+    --color-secondary: #8ba7a1;
+    --color-border: #c5d3d0;
+    --color-border-strong: #58746e;
+    --color-accent: #425753;
+    --color-accent-hover: #212c29;
+    --color-text-primary: #0b0f0e;
+    --color-text-secondary: #212c29;
+    --color-text-muted: #58746e;
+    --color-text-inverse: #ffffff;
+    --color-focus-ring: #425753;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--color-base);
+    color: var(--color-text-primary);
+    line-height: 1.5;
+    padding: var(--space-6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  header { padding: var(--space-6) 0; border-bottom: 1px solid var(--color-border); }
+  h1 { font-size: 1.5rem; }
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: var(--space-4);
+    margin-top: var(--space-6);
+    border-radius: 6px;
+  }
+  button, a.button {
+    background: var(--color-accent);
+    color: var(--color-text-inverse);
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-block;
+    text-decoration: none;
+  }
+  button:focus-visible, a.button:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  input { padding: 0.5rem; border: 1px solid var(--color-border); border-radius: 4px; min-height: 44px; width: 100%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+  .tile { background: var(--color-surface-elevated); border: 1px solid var(--color-border-strong); padding: var(--space-4); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AF Master Intelligence</h1>
+  <p>Screenshot fixture for device matrix: 360x640, 390x844, 768x1024, 1280x800, 1440x900, reduced motion, touch.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Primary action</h2>
+    <p>Tap targets are at least 44x44 CSS px. Focus rings are visible.</p>
+    <button>Primary button</button>
+    <a href="#" class="button">Linked action</a>
+    <input placeholder="Text input">
+  </section>
+  <div class="grid">
+    <div class="tile">Tile 1</div>
+    <div class="tile">Tile 2</div>
+    <div class="tile">Tile 3</div>
+    <div class="tile">Tile 4</div>
+    <div class="tile">Tile 5</div>
+    <div class="tile">Tile 6</div>
+  </div>
+</main>
+</body>
+</html>

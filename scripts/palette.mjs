@@ -11,6 +11,11 @@ const __dirname = path.dirname(__filename);
 const GOLDEN_RATIO = 1.618;
 const GOLDEN_ANGLE = 137.5;
 
+// Neutral, documented sample used only when the caller passes --sample.
+// It is not a brand default and must never be presented as the user's choice.
+const SAMPLE_BRAND_HEX = '#4B635E';
+const SAMPLE_LABEL = 'SAMPLE PALETTE — neutral sage-slate, not a brand default';
+
 function hexToHsl(hex) {
   const clean = hex.replace('#', '');
   const r = parseInt(clean.slice(0, 2), 16) / 255;
@@ -57,7 +62,7 @@ function generateRamp(baseHue, baseSat, baseLight, isDark) {
 }
 
 function generatePalette(brandHex, options = {}) {
-  const { harmony = 'analogous', ratio = 1.618 } = options;
+  const { harmony = 'analogous', ratio = 1.618, sample = false } = options;
   
   const base = hexToHsl(brandHex);
   const baseHue = base.h;
@@ -119,7 +124,7 @@ function generatePalette(brandHex, options = {}) {
     'color-secondary': { light: light.secondary[6], dark: dark.secondary[6] },
     'color-secondary-hover': { light: light.secondary[7], dark: dark.secondary[7] },
     'color-border': { light: light.base[5], dark: dark.base[2] },
-    'color-border-strong': { light: light.base[6], dark: dark.base[8] },
+    'color-border-strong': { light: light.base[8], dark: dark.base[8] },
 
     // Accent (10%)
     'color-accent': { light: light.accent[8], dark: dark.accent[7] },
@@ -142,14 +147,17 @@ function generatePalette(brandHex, options = {}) {
     'color-focus-ring': { light: light.accent[9], dark: dark.accent[8] },
   };
 
-  return {
+  const result = {
     brandHex,
     harmony,
     ratio,
+    sample,
+    ...(sample ? { sampleLabel: SAMPLE_LABEL } : {}),
     tokens,
     typeScale: generateTypeScale(ratio),
     raw: { light, dark },
   };
+  return result;
 }
 
 function generateTypeScale(ratio, base = 16) {
@@ -170,8 +178,9 @@ function generateTypeScale(ratio, base = 16) {
   }));
 }
 
-function emitCss(tokens, typeScale) {
-  let css = ':root {\n';
+function emitCss(tokens, typeScale, sample = false) {
+  let css = sample ? `/* ${SAMPLE_LABEL} */\n` : '';
+  css += ':root {\n';
   for (const [key, value] of Object.entries(tokens)) {
     css += `  --${key}: ${value.light};\n`;
   }
@@ -188,61 +197,101 @@ function emitCss(tokens, typeScale) {
   return css;
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  
-  if (args.length < 1 || args.includes('--help') || args.includes('-h')) {
-    console.log(`
+function usage() {
+  return `
 Usage: node scripts/palette.mjs <brandHex> [options]
+       node scripts/palette.mjs --sample [options]
+
+A brand hex is required. palette.mjs does not choose a brand colour for you.
+Pass --sample only to generate the documented neutral sample palette; its
+output is labelled as a sample and is not a brand default.
 
 Options:
+  --sample             Use the labelled neutral sample (${SAMPLE_BRAND_HEX}); not a brand default
   --harmony <type>     Harmony type: analogous, complementary, triadic, golden (default: analogous)
   --ratio <number>     Golden ratio multiplier (default: 1.618)
-  --output <file>      Output CSS file (default: stdout)
+  --output <file>      Output CSS or JSON file (default: stdout)
   --json               Output JSON instead of CSS
 
 Examples:
-  node scripts/palette.mjs "#6366F1" --harmony analogous --ratio 1.618
-  node scripts/palette.mjs "#0B1220" --harmony golden --output palette.css
-  node scripts/palette.mjs "#6366F1" --json --output palette.json
-`);
+  node scripts/palette.mjs "#4B635E" --harmony analogous --ratio 1.618   # user-supplied hex
+  node scripts/palette.mjs --sample --json --output palette.json          # labelled sample
+  node scripts/palette.mjs "<your-brand-hex>" --harmony golden --output palette.css
+`;
+}
+
+function main() {
+  const args = process.argv.slice(2);
+
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log(usage());
     process.exit(0);
   }
 
-  const brandHex = args[0];
-  if (!/^#[0-9A-Fa-f]{6}$/.test(brandHex)) {
+  let sample = false;
+  let brandHex = null;
+  const options = {};
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--sample') {
+      sample = true;
+    } else if (arg === '--harmony' && i + 1 < args.length) {
+      options.harmony = args[++i];
+    } else if (arg === '--ratio' && i + 1 < args.length) {
+      options.ratio = parseFloat(args[++i]);
+    } else if (arg === '--output' && i + 1 < args.length) {
+      options.output = args[++i];
+    } else if (arg === '--json') {
+      options.json = true;
+    } else if (arg.startsWith('--')) {
+      console.error(`❌ Unknown option: ${arg}`);
+      console.error('Run: node scripts/palette.mjs --help');
+      process.exit(2);
+    } else if (brandHex === null) {
+      brandHex = arg;
+    } else {
+      console.error(`❌ Unexpected argument: ${arg}`);
+      process.exit(2);
+    }
+  }
+
+  if (sample && brandHex !== null) {
+    console.error('❌ Use either a user-supplied brand hex or --sample, not both.');
+    process.exit(2);
+  }
+
+  if (!sample && brandHex === null) {
+    console.error('❌ A brand hex is required (format #RRGGBB). No implicit default brand colour is used.');
+    console.error('   For a clearly labelled neutral sample, pass --sample.');
+    console.error('Run: node scripts/palette.mjs --help');
+    process.exit(1);
+  }
+
+  if (sample) {
+    brandHex = SAMPLE_BRAND_HEX;
+  } else if (!/^#[0-9A-Fa-f]{6}$/.test(brandHex)) {
     console.error('❌ Brand hex must be in format #RRGGBB');
     process.exit(1);
   }
 
-  const options = {};
-  for (let i = 1; i < args.length; i++) {
-    if (args[i] === '--harmony' && i + 1 < args.length) {
-      options.harmony = args[++i];
-    } else if (args[i] === '--ratio' && i + 1 < args.length) {
-      options.ratio = parseFloat(args[++i]);
-    } else if (args[i] === '--output' && i + 1 < args.length) {
-      options.output = args[++i];
-    } else if (args[i] === '--json') {
-      options.json = true;
-    }
-  }
-
+  options.sample = sample;
   const result = generatePalette(brandHex, options);
+  const sampleNote = sample ? ` (${SAMPLE_LABEL})` : '';
 
   if (options.json) {
     const json = JSON.stringify(result, null, 2);
     if (options.output) {
       fs.writeFileSync(options.output, json + '\n');
-      console.log(`✅ Palette JSON written to ${options.output}`);
+      console.log(`✅ Palette JSON written to ${options.output}${sampleNote}`);
     } else {
       console.log(json);
     }
   } else {
-    const css = emitCss(result.tokens, result.typeScale);
+    const css = emitCss(result.tokens, result.typeScale, sample);
     if (options.output) {
       fs.writeFileSync(options.output, css);
-      console.log(`✅ Palette written to ${options.output}`);
+      console.log(`✅ Palette written to ${options.output}${sampleNote}`);
     } else {
       console.log(css);
     }

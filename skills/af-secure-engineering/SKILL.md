@@ -1,6 +1,11 @@
 ---
 name: af-secure-engineering
-description: Secure-by-design architecture, threat modelling, security requirements, and defensive implementation review.
+description: Secure-by-design architecture and implementation review ? threat modelling, security requirements, authn/authz design, and defensive code patterns. Not for live incident response, penetration testing, or assurance sign-off.
+version: 2.0.2
+module: af-secure-engineering
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Secure Engineering

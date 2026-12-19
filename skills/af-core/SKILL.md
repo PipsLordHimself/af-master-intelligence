@@ -1,6 +1,11 @@
 ---
 name: af-core
-description: Central governance, orchestration, scope interpretation, trust classification, module routing, and evidence discipline for AF Master Intelligence.
+description: Governance layer for multi-step or multi-module AF Master Intelligence work ? scope interpretation, trust classification, instruction-conflict resolution, module routing, handoffs, and evidence discipline. Not for single-module specialist tasks that need no orchestration.
+version: 2.0.2
+module: af-core
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Core
