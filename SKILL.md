@@ -451,6 +451,25 @@ Escalation response:
 4. State what can safely continue.
 5. Request the minimum approval or information needed.
 
+## 9.5. Security Limitations
+
+AF Master Intelligence is a governance and orchestration framework. It is **not**:
+
+- An active security boundary that protects anything on its own.
+- An autonomous security platform that can detect, block, or reverse attacks without external systems.
+- A runtime enforcement mechanism for OS, network, or backend access controls.
+- An incident-response capability that can quarantine, revoke, or restore without authorized operators.
+
+"Reversal" in this framework means **authorized defensive recovery only** — confirming the incident, preserving evidence, quarantining through authorized controls, and restoring from verified snapshots. It does **not** include:
+
+- Hacking back or attacking an alleged attacker's infrastructure.
+- Stealing or destroying an attacker's data.
+- Deploying retaliatory malware.
+- Accessing systems outside the authorized scope.
+- Claiming that a prompt instruction has quarantined a machine or revoked a credential.
+
+Actual quarantine, revocation, network blocking, and restoration require external systems and authorized operators. This framework provides policy, routing, and evidence collection; it does not provide enforcement.
+
 ## 10. Handoff Protocol
 
 Every module handoff must include:

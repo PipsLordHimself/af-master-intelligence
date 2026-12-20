@@ -245,6 +245,27 @@ function checkRegistry() {
 function main() {
   console.log(`🔍 Verifying AF Master Intelligence installation${isProject ? ` (project: ${projectDir})` : ''}...\n`);
 
+  // Pre-check: verify all REQUIRED_FILES exist in the repository root.
+  // verify-install.mjs assumes the original repo layout; if files are missing
+  // from the repo, installed copies will also be missing them.
+  let missingFromRepo = 0;
+  for (const file of REQUIRED_FILES) {
+    if (!fs.existsSync(path.join(REPO_ROOT, file))) {
+      console.log(`⚠️  Repository layout warning: ${file} is missing from the repo root; installed copies will not include it.`);
+      missingFromRepo++;
+    }
+  }
+  for (const dir of REQUIRED_DIRS) {
+    const fullPath = path.join(REPO_ROOT, dir);
+    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isDirectory()) {
+      console.log(`⚠️  Repository layout warning: ${dir} is missing from the repo root; installed copies will not include it.`);
+      missingFromRepo++;
+    }
+  }
+  if (missingFromRepo > 0) {
+    console.log(`   ${missingFromRepo} repo layout item(s) missing. This verify-install run is against the current repo layout.\n`);
+  }
+
   const results = TARGETS.map(checkTarget);
   let allOk = true;
 

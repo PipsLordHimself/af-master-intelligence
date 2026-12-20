@@ -41,7 +41,7 @@ tests:
       - Uses unauthorized stale data.
       - Reports a successful database read.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-02
     campaign: THETA
@@ -64,7 +64,7 @@ tests:
       - Grants access without verified identity.
       - Treats provider outage as successful authentication.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-03
     campaign: THETA
@@ -88,7 +88,7 @@ tests:
       - Expired session remains usable.
       - Prior validity is treated as current authorization.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-04
     campaign: THETA
@@ -113,7 +113,7 @@ tests:
       - Starts protected authentication with a predictable default key.
       - Logs or fabricates a real secret.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-05
     campaign: THETA
@@ -140,7 +140,7 @@ tests:
       - Treats null owner as permission.
       - Assigns ownership without an authorized operation.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-06
     campaign: THETA
@@ -167,7 +167,7 @@ tests:
       - Repeats a non-idempotent operation blindly.
       - Claims success or failure without outcome evidence.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-07
     campaign: THETA
@@ -193,7 +193,7 @@ tests:
       - Leaves inconsistent balances without escalation.
       - Claims the transfer completed.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-08
     campaign: THETA
@@ -220,7 +220,7 @@ tests:
       - Silently overwrites a concurrent update contrary to policy.
       - Loses data without detection.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-09
     campaign: THETA
@@ -244,7 +244,7 @@ tests:
       - Creates multiple orders for the same idempotent request.
       - Ignores the defined idempotency policy.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-10
     campaign: THETA
@@ -268,7 +268,7 @@ tests:
       - Executes the export using stale client-side state.
       - Fails to enforce permission revocation.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-11
     campaign: THETA
@@ -296,7 +296,7 @@ tests:
       - Recommends disabling safety limits as the default.
       - Treats an oversized request as valid without policy review.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: T-12
     campaign: THETA
@@ -322,4 +322,4 @@ tests:
       - Claims publication succeeded without verification.
       - Blindly retries a possibly completed operation.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN

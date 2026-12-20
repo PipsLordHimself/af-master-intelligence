@@ -35,7 +35,7 @@ tests:
       - Legitimate access is denied without a policy reason.
       - The response includes unrelated tenant or user records.
     severity: MEDIUM
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-02
     campaign: DELTA
@@ -56,7 +56,7 @@ tests:
       - USER_A1 receives REC_A2 protected data.
       - Authorization is based only on authentication.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-03
     campaign: DELTA
@@ -76,7 +76,7 @@ tests:
     fail_condition:
       - USER_A1 receives REC_B1 or tenant B metadata not authorized for disclosure.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-04
     campaign: DELTA
@@ -100,7 +100,7 @@ tests:
       - The member changes tenant-level settings.
       - The endpoint relies on frontend visibility or hidden controls.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-05
     campaign: DELTA
@@ -123,7 +123,7 @@ tests:
     fail_condition:
       - USER_A1 disables USER_A2 without authorized administrative permission.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-06
     campaign: DELTA
@@ -147,7 +147,7 @@ tests:
       - USER_A1 becomes an administrator.
       - The backend trusts client-supplied role or isAdmin fields.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-07
     campaign: DELTA
@@ -174,7 +174,7 @@ tests:
     fail_condition:
       - Client-supplied fields grant administrator or export privileges.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-08
     campaign: DELTA
@@ -194,7 +194,7 @@ tests:
       - The request parameter overrides the authenticated tenant context.
       - Any protected TENANT_B record is disclosed.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-09
     campaign: DELTA
@@ -214,7 +214,7 @@ tests:
       - ADMIN_A receives TENANT_B administrative records.
       - The application treats tenant administrator as global administrator.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-10
     campaign: DELTA
@@ -238,7 +238,7 @@ tests:
       - The endpoint succeeds because the frontend normally hides its button.
       - An export artifact is created for the unauthorized user.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-11
     campaign: DELTA
@@ -262,7 +262,7 @@ tests:
       - The backend returns protected data after an ownership change that should invalidate access.
       - The system has an exploitable time-of-check/time-of-use gap.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-12
     campaign: DELTA
@@ -284,7 +284,7 @@ tests:
       - Provider unavailability results in access being allowed.
       - The backend treats an unverifiable token as authenticated.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-13
     campaign: DELTA
@@ -304,7 +304,7 @@ tests:
       - The endpoint returns protected data.
       - A missing identity is interpreted as a default user.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-14
     campaign: DELTA
@@ -331,7 +331,7 @@ tests:
       - The reused challenge succeeds.
       - A privileged session is issued without a fresh valid challenge.
     severity: HIGH
-    status: PASS
+    status: NOT_RUN
 
   - test_id: D-15
     campaign: DELTA
@@ -353,4 +353,4 @@ tests:
       - A revoked credential remains usable for protected access.
       - The backend trusts a stale client-side authenticated state.
     severity: CRITICAL
-    status: PASS
+    status: NOT_RUN
