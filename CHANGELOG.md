@@ -6,14 +6,6 @@ The format follows Keep a Changelog conventions where practical.
 Versioning follows Semantic Versioning where a distributable release
 and compatibility contract have been established.
 
-## [Unreleased]
-
-### Added — 💨 showcase mode
-
-- `references/frontend-wow-mode.md`: user shorthand 💨 ("wow", "showcase-grade") defined from two reference reels. It complements the existing frontend rules with a showcase-level target (real hero object, type as architecture, a colour world per section, interaction as proof, directed scroll, mobile composed on its own) and keeps every accessibility, performance, licensing and honesty gate.
-- `SKILL.md`: new "User Shorthand and Commands" table.
-- `references/frontend-excellence.md`: step 0 routing to the 💨 file; the shader/3D rule allows an explicit 3D or 💨 request.
-
 ## [2.0.2] — 2026-12-18
 
 ### Changed — Cross-OS CI, installer hardening, module audit, provenance
