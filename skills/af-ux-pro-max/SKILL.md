@@ -1,7 +1,7 @@
 ---
 name: af-ux-pro-max
-description: UI/UX Pro Max guidance that complements AF Master Intelligence — user experience strategy, interaction design, usability heuristics, information architecture, and polished UI surfaces for professional products.
-version: 2.0.0
+description: UX strategy and interaction design — user flows, information architecture, usability heuristics, and interaction patterns. Not for visual styling polish, code implementation, or accessibility conformance testing (use af-web-design-guidelines).
+version: 2.0.2
 module: af-ux-pro-max
 parent: af-master-intelligence
 classification: operational-module

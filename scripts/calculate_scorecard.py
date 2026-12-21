@@ -407,6 +407,11 @@ def markdown_report(
         f"- Generated: `{utc_now()}`",
         f"- Decision: **{decision['decision']}**",
         "",
+        "> Provenance caveat: this scorecard is computed over pre-existing authored test",
+        "> specifications, not independently executed evidence. The origin of the corpus is",
+        "> not independently attested and behaviour has not been re-executed against this",
+        "> target. Do not present the result as quality proof.",
+        "",
         "## Overall result",
         "",
         f"- Planned tests: {decision['planned_tests']}",
@@ -619,6 +624,11 @@ def main() -> int:
     print(f"Markdown scorecard: {markdown_path}")
     print(f"JSON scorecard:     {json_path}")
     print(f"RELEASE GATE:       {decision['decision']}")
+    print()
+    print("Provenance caveat: the score and RELEASE GATE are computed over pre-existing")
+    print("authored test specifications, not independently executed evidence. The origin")
+    print("of the corpus is not independently attested and the behaviour has not been")
+    print("re-executed against this target. Do not present the result as quality proof.")
 
     return 0 if decision["decision"] in {
         "PASS", "CONDITIONAL PASS"

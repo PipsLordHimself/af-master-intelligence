@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, "fix/*" ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }} / Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [18, 20, 22]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Setup Python 3.10
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.10'
+
+      - name: Cache node_modules
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: node_modules
+          key: v1-deps-${{ runner.os }}-node${{ matrix.node-version }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            v1-deps-${{ runner.os }}-node${{ matrix.node-version }}-
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Check markdown links
+        run: node scripts/check-links.mjs
+
+      - name: Assemble and validate repository
+        run: python scripts/assemble_and_validate.py --target-dir . --validate-only
+
+      - name: Palette sample + contrast (WCAG AA)
+        run: |
+          node scripts/palette.mjs --sample --json --output palette.json
+          node scripts/contrast.mjs palette.json
+
+      - name: Installer tests (isolated HOME: copy/symlink/fallback/negative)
+        run: node tests/install.test.mjs
+
+      - name: Palette tests (sample/fallback/regression)
+        run: node tests/palette.test.mjs
+
+  python-latest:
+    name: assemble_and_validate (Python latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Setup Python latest
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.x'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Assemble and validate repository
+        run: python scripts/assemble_and_validate.py --target-dir . --validate-only
+
+  browser:
+    name: screenshots (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright bundled browsers
+        run: DEBIAN_FRONTEND=noninteractive npx playwright install --with-deps chromium firefox webkit
+
+      - name: Serve fixture and capture screenshots
+        run: |
+          python -m http.server 8080 --directory tests/fixture &
+          SERVER_PID=$!
+          sleep 2
+          node scripts/screenshot.mjs http://localhost:8080/index.html ./screenshots --browser ${{ matrix.browser }}
+          STATUS=$?
+          kill $SERVER_PID 2>/dev/null || true
+          exit $STATUS
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: screenshots/
+          retention-days: 7

@@ -1,7 +1,7 @@
 ---
 name: af-canvas-design
-description: Canvas and visual-design guidance that complements AF Master Intelligence — visual composition, color theory, typography, layout grids, and visual identity for professional digital products.
-version: 2.0.0
+description: Visual composition and identity primitives — colour theory, typography pairing, layout grids, and visual-identity systems. Not for interaction design, frontend implementation, or changing an existing brand without the user palette.
+version: 2.0.2
 module: af-canvas-design
 parent: af-master-intelligence
 classification: operational-module

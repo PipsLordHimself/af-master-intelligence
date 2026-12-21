@@ -25,8 +25,11 @@ SKILL_SOURCE_ITEMS = [
 
 TARGET_PATHS = [
     pathlib.Path.home() / ".codex" / "skills" / "af-master-intelligence",
-    pathlib.Path.home() / ".opencode" / "skills" / "af-master-intelligence",
+    # Documented OpenCode global skills location:
+    pathlib.Path.home() / ".config" / "opencode" / "skills" / "af-master-intelligence",
+    # OpenCode global compatibility locations:
     pathlib.Path.home() / ".claude" / "skills" / "af-master-intelligence",
+    pathlib.Path.home() / ".agents" / "skills" / "af-master-intelligence",
     pathlib.Path.home() / ".cursor" / "skills" / "af-master-intelligence",
 ]
 

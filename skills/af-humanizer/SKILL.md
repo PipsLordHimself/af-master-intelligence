@@ -1,7 +1,7 @@
 ---
 name: af-humanizer
-description: Rewrites AI-sounding prose so it reads like the writer — preserves meaning, removes the 26 AI tell patterns, calibrates to a writing sample or genre.
-version: 5.0.0
+description: Rewrites AI-sounding prose while preserving meaning — calibrates to a writing sample or genre and removes the 26 documented AI-tell patterns. Not for inventing facts, faking authorship, gaming detectors, or writing from scratch (use af-naturalvoice).
+version: 2.0.2
 module: af-humanizer
 parent: af-master-intelligence
 classification: operational-module

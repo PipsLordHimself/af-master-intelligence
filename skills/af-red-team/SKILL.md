@@ -1,6 +1,11 @@
 ---
 name: af-red-team
-description: Authorized adversarial simulation, security testing, and resilience evaluation within a documented scope.
+description: Authorized adversarial simulation and resilience evaluation within a written scope — test planning, attack-path analysis, and reporting. Not for unauthorized access, retaliation, or production testing without explicit authorization.
+version: 2.0.2
+module: af-red-team
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Red Team

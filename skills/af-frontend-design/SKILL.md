@@ -1,7 +1,7 @@
 ---
 name: af-frontend-design
-description: Frontend design and UI/UX guidance that complements AF Master Intelligence — design taste, layout principles, visual hierarchy, and clean static HTML/CSS patterns for developer-tool and AI product surfaces.
-version: 2.0.0
+description: Frontend implementation and design systems — layout, visual hierarchy, component structure, and clean static HTML/CSS for product surfaces. Not for deep UX research, brand strategy, backend work, or accessibility sign-off (pair with af-design-taste, af-ux-pro-max, and af-web-design-guidelines).
+version: 2.0.2
 module: af-frontend-design
 parent: af-master-intelligence
 classification: operational-module

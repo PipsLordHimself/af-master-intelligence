@@ -2,9 +2,42 @@
 
 All notable changes to AF Master Intelligence are documented here.
 
-The format follows Keep a Changelog conventions where practical.
-Versioning follows Semantic Versioning where a distributable release
+The format follows Keep a Changelog conventions where practical. Versioning follows Semantic Versioning where a distributable release
 and compatibility contract have been established.
+
+## [2.0.2] — 2026-12-18
+
+### Changed — Cross-OS CI, installer hardening, module audit, provenance
+
+- **Cross-platform CI (`.github/workflows/ci.yml`)**: push/PR matrix over `ubuntu-latest`, `macos-latest`, `windows-latest` × Node 18/20/22/current LTS × Python 3.10/latest; runs `check-links.mjs`, `assemble_and_validate.py --validate-only`, `palette.mjs` + `contrast.mjs`, isolated-HOME install + `verify-install.mjs`, copy/symlink mode tests with Windows copy fallback assertion, and a Playwright browser job installing bundled Chromium/Firefox/WebKit over a 5-device matrix plus reduced-motion and touch, failing on console errors/failed requests and uploading screenshots.
+- **Installer (`install.mjs`)**: `--with-modules` to expose the 15 component skills as standalone skills (root-only by default); `--copy`/`--symlink`/`--mode` install modes with auto copy fallback; deterministic staging/backup names per target root plus startup recovery for interrupted swaps; OpenCode target moved to documented `~/.config/opencode/skills/af-master-intelligence` (project `.opencode/skills/` kept); `AGENTS.md` snippet + `.opencode/commands/prime-af-mi.md` in project mode; global registry update via `npx skills add --global --agent "*"`.
+- **Verification (`scripts/verify-install.mjs`)**: matches the new OpenCode target, opt-in module checks, version/VERSION/frontmatter validation, registry advisory check, repo-layout pre-check warning.
+- **Module audit (`docs/SKILLS-MAP.md`)**: 15 component skill descriptions sharpened and de-overlapped; metadata normalized to `version: 2.0.2`, `module`, `parent`, `classification`, `status`; root frontend auto-trigger preserved.
+
+### Removed — Implied brand defaults
+
+- Removed `#6366F1`/Tailwind indigo-violet implied brand defaults from `palette.mjs` help/examples, `references/frontend-design-language.md`, and `README.md`. `palette.mjs` now requires a user-supplied `#RRGGBB` or an explicit `--sample` labelled "SAMPLE PALETTE — neutral sage-slate, not a brand default". `color-border-strong` token mapping fixed so the neutral sample passes all WCAG AA contrast pairs (76/76).
+
+### Added — Documentation
+
+- `docs/SKILLS-MAP.md` — one line per skill: triggers and should-not-trigger.
+- `docs/COMPATIBILITY.md` — OS × Node × install-mode outcome table (untested = "not tested").
+- `docs/DEVICE-TEST-CHECKLIST.md` — physical device test checklist (devices not claimed tested).
+- `tests/` — installer copy/symlink/fallback/interrupted-swap tests and palette sample/fallback/regression tests using `node:test`.
+
+### Added — Provenance caveats
+
+- Every "132"/"100%"/"RELEASE GATE" claim carries a caveat: scored over pre-existing authored evidence, origin not independently attested, behaviour not re-executed. Added caveat next to `RELEASE GATE:` output in `scripts/calculate_scorecard.py` and to the scorecard template weights table.
+- Kept OBV-SG-001 and RR-002 open in CHANGELOG/README with next step: execute the complete corpus in an isolated lab and preserve evidence.
+
+### Changed — opencode integration notes
+
+- `references/opencode-notes.md` rewritten from live official docs (skills: global `~/.config/opencode/skills`, compat `~/.claude`/`~/.agents`, project `.opencode/skills`; commands `~/.config/opencode/commands/` and `.opencode/commands/`; config `~/.config/opencode/opencode.json(c)`). Undocumented items marked "observed, not documented". `sync_agents.py`, `docs/AGENTS-snippet.md`, `README.md`, `PHASE0_RECON_REPORT.md` updated to the documented OpenCode path.
+
+### Changed — Version & packaging
+
+- `VERSION`, `package.json`, `plugin.json`, `SKILL.md` bumped to `2.0.2`.
+- `.gitignore` ignores generated screenshots/palette outputs and test temp artifacts.
 
 ## [2.0.1] — 2026-12-18
 
@@ -60,7 +93,7 @@ and compatibility contract have been established.
 ### Changed — Skill Auto-Triggering
 
 - Root `SKILL.md` description updated to trigger on: websites, frontend, UI, landing pages, animation, 3D/WebGL, scroll effects, components
-- Added hard rule at top of body: "For any frontend, UI, animation or 3D work, read references/frontend-excellence.md before writing code."
+- Added hard rule at top of body: "For any frontend, UI, animation or 3D work, read `references/frontend-excellence.md` before writing code."
 - `plugin.json` routing updated with 6 new modules (15 total)
 
 ### Fixed — Discovery, Verification, and Reference Layout

@@ -15,6 +15,14 @@
 
 ---
 
+### If Building a 3D Configurator / Interactive Showcase
+
+Read `references/frontend-3d-configurator.md` for BAYLINE-style patterns:
+dual-viewport presentation, interactive product configurator, telemetry/motion views,
+editorial typography, core tech stack, build workflow, and coding-agent blueprint.
+
+---
+
 ## Rejection List for Generic Output
 
 **Auto-reject any deliverable that contains:**

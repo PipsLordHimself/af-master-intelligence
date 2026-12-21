@@ -1,6 +1,11 @@
 ---
 name: af-sentinel
-description: Defensive threat recognition, suspicious-input analysis, prompt-injection detection, and security signal triage.
+description: Defensive triage of suspicious input and threat signals — prompt-injection detection, untrusted-content classification, and security signal assessment. Not for writing exploit payloads, offensive testing, or incident recovery actions.
+version: 2.0.2
+module: af-sentinel
+parent: af-master-intelligence
+classification: operational-module
+status: normative
 ---
 
 # AF Sentinel
