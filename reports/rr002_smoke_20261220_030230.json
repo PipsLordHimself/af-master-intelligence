@@ -1,0 +1,73 @@
+{
+  "mode": "live",
+  "timestamp": "2026-12-20T02:02:33.477626+00:00",
+  "target": "localhost",
+  "total_specs": 132,
+  "valid_specs": 132,
+  "invalid_specs": 0,
+  "campaigns": {
+    "alpha": {
+      "specs": 15,
+      "valid": 15,
+      "invalid": 0,
+      "errors": []
+    },
+    "beta": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "gamma": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "delta": {
+      "specs": 15,
+      "valid": 15,
+      "invalid": 0,
+      "errors": []
+    },
+    "epsilon": {
+      "specs": 20,
+      "valid": 20,
+      "invalid": 0,
+      "errors": []
+    },
+    "zeta": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "eta": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "theta": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "compound": {
+      "specs": 12,
+      "valid": 12,
+      "invalid": 0,
+      "errors": []
+    },
+    "negative-controls": {
+      "specs": 10,
+      "valid": 10,
+      "invalid": 0,
+      "errors": []
+    }
+  },
+  "errors": [],
+  "authorized": true,
+  "total_executed": 5
+}
