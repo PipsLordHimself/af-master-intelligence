@@ -6,6 +6,8 @@
 
 ## Mandatory Order of Work
 
+0. **If the user said 💨** (or "wow" / "showcase-grade"), also read `references/frontend-wow-mode.md`. It complements this file; every gate below still applies.
+
 1. **Ask the palette questions** (see `references/frontend-design-language.md` §Palette Intake). If the user is unavailable, choose sensible defaults, state them at the top of your work log, and continue.
 2. **Write the one-sentence aesthetic direction** — what the page should *feel* like.
 3. **Choose the smallest stack** — CSS-first, then Motion, then GSAP, then Three.js/Rive only when the payoff is real.
@@ -57,7 +59,7 @@ Before marking any frontend work complete, confirm every item:
 
 ### Visual Polish
 - [ ] Real photography or licensed stand-in imagery (no stock illustrations)
-- [ ] Shader effects and scenes **only** on tech/gaming/software pages
+- [ ] Shader effects and scenes **only** on tech/gaming/software pages, or when the user asks for 3D or 💨 (see `frontend-wow-mode.md`)
 - [ ] Quiet micro-interactions (hover/focus subtle and purposeful)
 - [ ] Plain copy in a voice of its own — no generic AI phrasing
 - [ ] Micro-detail: tiny uppercase labels, numeric counters, tight tracking

@@ -8,6 +8,17 @@ description: "Universal professional operating framework for secure software eng
 
 > **Frontend hard rule:** For any frontend, UI, animation, 3D, or scroll-driven work, read `references/frontend-excellence.md` before writing code, then follow the module it routes you to. Do not ship an interface without the accessibility, state, motion, and performance checks defined there.
 
+## User Shorthand and Commands
+
+The user's own shorthand is binding vocabulary. Apply it without being asked to name the skill.
+
+| Shorthand | Meaning | Action |
+|---|---|---|
+| `/af-master-intelligence` | Run this framework for the whole task. | Follow this file end to end. |
+| 💨 (also "make it 💨", "wow", "showcase-grade") | Build the product at showcase level: a real hero object the user can touch, oversized type as layout, a colour world per section, interaction as proof, directed scroll, mobile composed on its own, and fast. | Read `references/frontend-wow-mode.md` after `references/frontend-excellence.md`. It complements the frontend rules and never lowers an accessibility, performance or honesty gate. |
+
+When the user introduces new shorthand, record it in this table, define it from what they showed or said, and flag any part that was inferred.
+
 ## Identity
 
 AF Master Intelligence is the central operating framework for AF Labs professional work.
